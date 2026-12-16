@@ -11,7 +11,7 @@ namespace SentinelLite.Infrastructure.Windows.Elevation;
 /// Kết thúc tiến trình cùng người dùng: thử trực tiếp (không UAC); chỉ nâng quyền khi Windows từ chối.
 /// Mọi thao tác khác cần quyền quản trị đi qua <see cref="ElevatedActionClient"/>.
 /// </summary>
-public sealed class WindowsPrivilegedActionService(ElevatedActionClient client, IPlatformSecurityProfile profile) : IPrivilegedActionService
+public sealed class WindowsPrivilegedActionService(ElevatedActionClient client, IPlatformSecurityProfile profile, string? backupsDirectory = null) : IPrivilegedActionService
 {
     public async Task<PrivilegedActionResult> KillProcessAsync(ProcessTarget target, CancellationToken cancellationToken)
     {
@@ -85,10 +85,46 @@ public sealed class WindowsPrivilegedActionService(ElevatedActionClient client, 
         }, cancellationToken);
     }
 
-    public Task<PrivilegedActionResult> ApplyHardeningAsync(string hardeningCode, CancellationToken cancellationToken) =>
-        Enum.TryParse<HardeningCode>(hardeningCode, ignoreCase: false, out var code) && Enum.IsDefined(code)
-            ? Run(ElevatedActionKind.ApplyHardening, r => r with { Hardening = code }, cancellationToken)
-            : Task.FromResult(Unsupported(hardeningCode));
+    /// <summary>
+    /// Áp dụng hardening qua elevator. Bản sao lưu đáng tin cậy nằm ở HKLM (do tiến trình elevated ghi); khi thành công,
+    /// app ghi thêm một bản sao JSON vào thư mục Backups (quyền người dùng) để người dùng xem và để chỉ định khi hoàn tác.
+    /// </summary>
+    public async Task<PrivilegedActionResult> ApplyHardeningAsync(string hardeningCode, CancellationToken cancellationToken)
+    {
+        if (!Enum.TryParse<HardeningCode>(hardeningCode, ignoreCase: false, out var code) || !Enum.IsDefined(code))
+        {
+            return Unsupported(hardeningCode);
+        }
+
+        var result = await Run(ElevatedActionKind.ApplyHardening, r => r with { Hardening = code }, cancellationToken).ConfigureAwait(false);
+        if (!result.Success || result.PreviousState is null || backupsDirectory is null)
+        {
+            return result;
+        }
+
+        try
+        {
+            var backup = System.Text.Json.JsonSerializer.Deserialize<Hardening.HardeningBackup>(result.PreviousState, Hardening.HardeningBackup.Json);
+            if (backup is null || backup.Code != code)
+            {
+                return result with { Message = result.Message + " (Không đọc được thông tin sao lưu trả về.)" };
+            }
+
+            Directory.CreateDirectory(backupsDirectory);
+            var path = Path.Combine(backupsDirectory, backup.FileName);
+            if (!File.Exists(path))
+            {
+                await using var fs = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                await fs.WriteAsync(System.Text.Encoding.UTF8.GetBytes(result.PreviousState), cancellationToken).ConfigureAwait(false);
+            }
+
+            return result with { BackupPath = path };
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            return result with { Message = result.Message + $" (Không ghi được bản sao lưu vào thư mục Backups: {ex.Message}; bản sao lưu gốc vẫn còn trong registry.)" };
+        }
+    }
 
     public Task<PrivilegedActionResult> RollbackHardeningAsync(string hardeningCode, string backupPath, CancellationToken cancellationToken) =>
         Enum.TryParse<HardeningCode>(hardeningCode, ignoreCase: false, out var code) && Enum.IsDefined(code)

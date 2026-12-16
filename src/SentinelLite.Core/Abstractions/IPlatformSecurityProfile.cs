@@ -45,3 +45,23 @@ public interface IPlatformSecurityProfile
     /// <summary>PID dành riêng của nhân hệ điều hành (không bao giờ được kết thúc).</summary>
     bool IsReservedProcessId(int processId);
 }
+
+/// <summary>Nền tảng đang chạy, dùng khi đánh giá cấu hình CPE của NVD (vd. ứng dụng "chạy trên" hệ điều hành X).</summary>
+public interface IPlatformIdentity
+{
+    /// <summary>CPE (thường là <c>part = o</c>) mô tả đúng nền tảng máy đang chạy.</summary>
+    bool MatchesRunningPlatform(Vulnerabilities.CpeName cpe);
+
+    /// <summary>Trường <c>target_sw</c> của CPE ứng dụng phù hợp nền tảng đang chạy.</summary>
+    bool MatchesTargetSoftware(string targetSoftware);
+}
+
+/// <summary>Kho bí mật của hệ điều hành (Windows: Credential Manager). Không bao giờ ghi log giá trị.</summary>
+public interface ISecretStore
+{
+    string? Read(string name);
+
+    void Write(string name, string secret);
+
+    bool Delete(string name);
+}

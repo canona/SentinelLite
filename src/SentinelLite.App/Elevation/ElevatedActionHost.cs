@@ -1,5 +1,7 @@
 using SentinelLite.Core.Abstractions;
 using SentinelLite.Infrastructure.Windows.Elevation;
+using SentinelLite.Infrastructure.Windows.Hardening;
+using SentinelLite.Infrastructure.Windows.Patching;
 using SentinelLite.Infrastructure.Windows.Platform;
 
 namespace SentinelLite.App.Elevation;
@@ -20,7 +22,10 @@ internal static class ElevatedActionHost
                 files,
                 new RegistryNonceLedger(),
                 new MessageBoxPrompt(),
-                new WindowsElevatedOperations(profile),
+                new WindowsElevatedOperations(profile,
+                    applyHardening: code => WindowsHardeningEnvironment.CreateFixer().Apply(code),
+                    rollbackHardening: (code, backupFile) => WindowsHardeningEnvironment.CreateFixer().Rollback(code, backupFile),
+                    installUpdates: WindowsUpdateClient.InstallElevated),
                 profile,
                 new SystemClock());
             return executor.Run(requestFilePath);

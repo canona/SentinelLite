@@ -1,0 +1,121 @@
+{
+  "_comment": "Dữ liệu GIẢ LẬP theo định dạng NVD CVE API 2.0 – mã CVE-2099-* không tồn tại thật, chỉ dùng cho test.",
+  "resultsPerPage": 7,
+  "startIndex": 0,
+  "totalResults": 7,
+  "format": "NVD_CVE",
+  "version": "2.0",
+  "timestamp": "2026-12-16T08:00:00.000",
+  "vulnerabilities": [
+    {
+      "cve": {
+        "id": "CVE-2099-0001",
+        "published": "2099-01-02T10:00:00.000",
+        "lastModified": "2099-01-05T11:30:00.123",
+        "vulnStatus": "Analyzed",
+        "descriptions": [ { "lang": "es", "value": "Desbordamiento" }, { "lang": "en", "value": "Heap overflow in 7-Zip before 24.07." } ],
+        "metrics": {
+          "cvssMetricV31": [
+            { "source": "other@example", "type": "Secondary", "cvssData": { "version": "3.1", "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:L", "baseScore": 5.0, "baseSeverity": "MEDIUM" } },
+            { "source": "nvd@nist.gov", "type": "Primary", "cvssData": { "version": "3.1", "vectorString": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H", "baseScore": 7.8, "baseSeverity": "HIGH" } }
+          ],
+          "cvssMetricV2": [ { "source": "nvd@nist.gov", "type": "Primary", "cvssData": { "version": "2.0", "baseScore": 4.3 }, "baseSeverity": "MEDIUM" } ]
+        },
+        "configurations": [
+          { "nodes": [ { "operator": "OR", "negate": false, "cpeMatch": [
+            { "vulnerable": true, "criteria": "cpe:2.3:a:7-zip:7-zip:*:*:*:*:*:*:*:*", "versionEndExcluding": "24.07" }
+          ] } ] }
+        ],
+        "references": [ { "url": "https://example.invalid/advisory" } ]
+      }
+    },
+    {
+      "cve": {
+        "id": "CVE-2099-0002",
+        "published": "2099-02-01T00:00:00.000",
+        "lastModified": "2099-02-02T00:00:00.000",
+        "vulnStatus": "Analyzed",
+        "descriptions": [ { "lang": "en", "value": "Use after free in Google Chrome on Windows prior to 120.0.6099.71." } ],
+        "metrics": { "cvssMetricV31": [ { "source": "nvd@nist.gov", "type": "Primary", "cvssData": { "version": "3.1", "baseScore": 9.6, "baseSeverity": "CRITICAL" } } ] },
+        "configurations": [
+          { "operator": "AND", "nodes": [
+            { "operator": "OR", "negate": false, "cpeMatch": [ { "vulnerable": true, "criteria": "cpe:2.3:a:google:chrome:*:*:*:*:*:*:*:*", "versionEndExcluding": "120.0.6099.71" } ] },
+            { "operator": "OR", "negate": false, "cpeMatch": [
+              { "vulnerable": false, "criteria": "cpe:2.3:o:apple:macos:-:*:*:*:*:*:*:*" },
+              { "vulnerable": false, "criteria": "cpe:2.3:o:microsoft:windows:-:*:*:*:*:*:*:*" }
+            ] }
+          ] }
+        ]
+      }
+    },
+    {
+      "cve": {
+        "id": "CVE-2099-0003",
+        "published": "2099-02-03T00:00:00.000",
+        "lastModified": "2099-02-04T00:00:00.000",
+        "vulnStatus": "Analyzed",
+        "descriptions": [ { "lang": "en", "value": "Chrome on macOS only." } ],
+        "metrics": { "cvssMetricV31": [ { "source": "nvd@nist.gov", "type": "Primary", "cvssData": { "version": "3.1", "baseScore": 8.8, "baseSeverity": "HIGH" } } ] },
+        "configurations": [
+          { "operator": "AND", "nodes": [
+            { "operator": "OR", "cpeMatch": [ { "vulnerable": true, "criteria": "cpe:2.3:a:google:chrome:*:*:*:*:*:*:*:*", "versionEndExcluding": "121.0" } ] },
+            { "operator": "OR", "cpeMatch": [ { "vulnerable": false, "criteria": "cpe:2.3:o:apple:macos:-:*:*:*:*:*:*:*" } ] }
+          ] }
+        ]
+      }
+    },
+    {
+      "cve": {
+        "id": "CVE-2099-0004",
+        "published": "2099-03-01T00:00:00.000",
+        "lastModified": "2099-03-02T00:00:00.000",
+        "vulnStatus": "Rejected",
+        "descriptions": [ { "lang": "en", "value": "** REJECT ** Duplicate." } ],
+        "configurations": [
+          { "nodes": [ { "operator": "OR", "cpeMatch": [ { "vulnerable": true, "criteria": "cpe:2.3:a:7-zip:7-zip:*:*:*:*:*:*:*:*" } ] } ] }
+        ]
+      }
+    },
+    {
+      "cve": {
+        "id": "CVE-2099-0005",
+        "published": "2099-03-05T00:00:00.000",
+        "lastModified": "2099-03-06T00:00:00.000",
+        "vulnStatus": "Modified",
+        "descriptions": [ { "lang": "en", "value": "7-Zip 23.01 exact version." } ],
+        "metrics": { "cvssMetricV40": [ { "source": "nvd@nist.gov", "type": "Primary", "cvssData": { "version": "4.0", "baseScore": 3.1, "baseSeverity": "LOW" } } ] },
+        "configurations": [
+          { "nodes": [ { "operator": "OR", "cpeMatch": [ { "vulnerable": true, "criteria": "cpe:2.3:a:7-zip:7-zip:23.01:*:*:*:*:*:*:*" } ] } ] }
+        ]
+      }
+    },
+    {
+      "cve": {
+        "id": "CVE-2099-0006",
+        "published": "2099-04-01T00:00:00.000",
+        "lastModified": "2099-04-02T00:00:00.000",
+        "vulnStatus": "Analyzed",
+        "descriptions": [ { "lang": "en", "value": "Java SE 8u401." } ],
+        "metrics": { "cvssMetricV31": [ { "source": "nvd@nist.gov", "type": "Primary", "cvssData": { "version": "3.1", "baseScore": 5.9, "baseSeverity": "MEDIUM" } } ] },
+        "configurations": [
+          { "nodes": [ { "operator": "OR", "cpeMatch": [
+            { "vulnerable": true, "criteria": "cpe:2.3:a:oracle:jre:1.8.0:update_401:*:*:*:*:*:*" },
+            { "vulnerable": true, "criteria": "cpe:2.3:a:oracle:jre:17.0.10:*:*:*:*:*:*:*" }
+          ] } ] }
+        ]
+      }
+    },
+    {
+      "cve": {
+        "id": "CVE-2099-0007",
+        "published": "2099-05-01T00:00:00.000",
+        "lastModified": "2099-05-02T00:00:00.000",
+        "vulnStatus": "Analyzed",
+        "descriptions": [ { "lang": "en", "value": "Android build of a product; target_sw android." } ],
+        "configurations": [
+          { "nodes": [ { "operator": "OR", "cpeMatch": [ { "vulnerable": true, "criteria": "cpe:2.3:a:google:chrome:*:*:*:*:*:android:*:*", "versionEndExcluding": "999.0" } ] } ] }
+        ]
+      }
+    }
+  ]
+}

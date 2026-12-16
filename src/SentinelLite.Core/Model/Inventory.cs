@@ -24,7 +24,8 @@ public sealed record HardeningCheckResult(
     string Remediation,
     bool ManagedByPolicy,
     string? FixCode,
-    bool FixRequiresRestart = false);
+    bool FixRequiresRestart = false,
+    bool CriticalGap = false);
 
 public enum NetProtocol { Tcp = 0, Udp = 1 }
 

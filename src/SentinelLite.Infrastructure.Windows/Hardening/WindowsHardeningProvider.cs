@@ -222,7 +222,8 @@ public sealed class WindowsHardeningProvider(IWindowsUpdateSnapshotSource? updat
             remediation = "Bật Microsoft Defender (Windows Security → Virus & threat protection) hoặc cài một phần mềm diệt virus đáng tin cậy.";
         }
 
-        return new HardeningCheckResult("Defender", "Chống mã độc (Microsoft Defender / AV khác)", status, evidence, remediation, managed, null);
+        var noProtection = status == HardeningStatus.Fail && !defOn && activeOther == default;
+        return new HardeningCheckResult("Defender", "Chống mã độc (Microsoft Defender / AV khác)", status, evidence, remediation, managed, null, CriticalGap: noProtection);
     }
 
     // ───────────────────────── Firewall ─────────────────────────
@@ -281,7 +282,8 @@ public sealed class WindowsHardeningProvider(IWindowsUpdateSnapshotSource? updat
         }
 
         return new HardeningCheckResult("Firewall", "Windows Firewall (Domain / Private / Public)", status, evidence,
-            "Bật Windows Firewall cho cả 3 profile: Windows Security → Firewall & network protection.", managed, null);
+            "Bật Windows Firewall cho cả 3 profile: Windows Security → Firewall & network protection.", managed, null,
+            CriticalGap: status == HardeningStatus.Fail && states.All(s => s.On == false));
     }
 
     // ───────────────────────── UAC ─────────────────────────

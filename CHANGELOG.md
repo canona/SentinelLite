@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Giai đoạn 3: Threat intel, vá lỗi, hardening (2026-12-16)
+- **Đối chiếu CVE (D4)**: `VersionComparer` (đoạn số/chữ, số lớn), `CpeName` (CPE 2.3 có escape), chuẩn hóa phiên bản theo `versionScheme` (Java 8 `8.0.4210.x` → `1.8.0` update 421; Office không so dải), `NvdConfigurationEvaluator` (AND/OR, negate, vulnerable, 4 loại cận, `target_sw`, nút nền tảng qua `IPlatformIdentity`), `SoftwareMatcher` (Confirmed/Probable kèm lý do), `VulnerabilityAssessor` (bỏ CVE Rejected; KEV chỉ khi Confirmed).
+- **Nguồn dữ liệu**: `SafeHttpClient` (chỉ HTTPS kể cả sau chuyển hướng, giới hạn dung lượng sau giải nén, timeout, Content-Type), `NvdClient` (`virtualMatchString`, 1000/trang, đồng bộ tăng dần `lastMod`, thử lại 403/429/5xx, rate limit cửa sổ trượt, API key qua header), `KevClient`, `FeedParser` RSS/Atom (cấm DTD, không resolver, chỉ văn bản, liên kết http/https). `ThreatIntelService`: nguồn lỗi không chặn nguồn khác, ghi trạng thái từng nguồn, tự đồng bộ sau 12 giờ, đối chiếu offline từ cache.
+- **NCSC (D11)**: không có feed RSS/Atom chính thức ổn định → mặc định trống/tắt, người dùng tự nhập URL.
+- **Điểm bảo mật**: `SecurityScoreCalculator` đúng bảng §9 (KEV −15 thay cho mức CVSS; khử trùng theo file/CVE; `CriticalGap` −10 cho "không có AV" và "tắt cả 3 profile firewall").
+- **Vá lỗi**: `PatchCoordinator` (chỉ Confirmed + Package ID catalog đã kiểm chứng; đọc lại phiên bản sau vá → `NotVerified` nếu không tăng; "vá tất cả" tuần tự), `WingetPackageUpdater` (`--source winget`, mã thoát đối chiếu bằng `winget error`), `WindowsUpdateClient` (tìm quyền user; cài trong elevator chỉ các UpdateID đã chọn).
+- **Hardening**: `HardeningFixer` cho DisableSmbV1 / EnableUac / BlockRdpExternal; backup đáng tin cậy trong HKLM (D12) + bản sao trong `Backups\`; nối vào `ElevatedActionHost`.
+- Windows: `WindowsPlatformIdentity`, `WindowsCredentialStore` (Credential Manager, `SentinelLite/NVD`).
+- Data: `SqliteThreatIntelStore` (NVD/KEV/NCSC/trạng thái nguồn, xóa cache), `CveMatchRepository`, `PatchHistoryRepository` (che secret trong log), `BackupHistoryRepository`.
+- Test: 516 đạt, 4 bỏ qua (integration) – 150 test mới (dữ liệu NVD giả lập `CVE-2099-*`, HTTP handler giả, runner winget giả, registry/firewall/kho backup giả – **không** vá/hardening thật). Kiểm chứng chỉ đọc trên máy dev (`SENTINELLITE_INTEGRATION=1`): WUA search 27 s (3 bản chưa cài), nhận diện Windows 10 22H2, đọc registry/firewall/Credential Manager.
 ### Giai đoạn 2: Quét lõi + elevator (2026-12-16)
 - **Ràng buộc đa nền tảng (D9)**: Core/Data `net10.0`, không API riêng Windows; luật bảo mật riêng Windows (đường dẫn, masquerade, mẫu command-line, tiến trình/dịch vụ lõi, PID dành riêng) nằm trong `WindowsSecurityProfile` sau `IPlatformSecurityProfile`.
 - Module 1: provider tiến trình (Toolhelp + NtQueryInformationProcess), dịch vụ (SCM + ServiceDll), scheduled task (COM, gồm COM handler qua InprocServer32 hoặc AppID→LocalService), Run/RunOnce (64/32-bit), thư mục Startup (.lnk).
