@@ -15,6 +15,7 @@ Tài liệu này chốt kiến trúc ở cuối **Giai đoạn 1**, theo đặc 
 | D7 | Test runner | xUnit v3 + Microsoft.Testing.Platform (`dotnet test --solution SentinelLite.slnx`) | .NET 10 SDK không còn hỗ trợ VSTest cho xUnit v3. |
 | D9 | (Bổ sung khi duyệt kiến trúc) | **Core và Data trung lập hệ điều hành.** Mọi thứ riêng OS qua interface trong Core, hiện thực ở Infrastructure.Windows; v2 thêm Infrastructure.Linux không sửa Core | Yêu cầu của người dùng khi duyệt Giai đoạn 1. Xem §1.1. |
 | D8 | Nguồn NuGet | `nuget.config` chỉ nuget.org + package source mapping | Máy build có thêm nguồn bên thứ ba, cần chặn trộn nguồn (an toàn chuỗi cung ứng). |
+| D10 | (Giai đoạn 2) Trần điểm cho file Microsoft trong thư mục hệ thống | Trần 10 chỉ áp lên **điểm về file**; CMD_SUSPICIOUS (+30) cộng sau trần (xem §3) | Cả 4 mẫu command-line đáng ngờ của đặc tả đều là binary Microsoft trong System32; nếu trần áp toàn bộ thì luật vô hiệu |
 
 ## 1. Phân tầng
 
@@ -167,6 +168,19 @@ App (asInvoker)                                    SentinelLite.App.exe --elevat
  4. Đọc kết quả, kiểm tra nonce khớp → ghi AuditLog/BackupHistory (chỉ app chính ghi SQLite)
 ```
 Không có action "chạy lệnh tùy ý". Elevator không nhận đường dẫn exe, lệnh shell hay Package ID từ JSON.
+
+### 7.1 Hiện thực (Giai đoạn 2)
+| Thành phần | Vai trò |
+|---|---|
+| `ElevatedRequestParser` | JSON chặt: `UnmappedMemberHandling.Disallow`, `AllowDuplicateProperties=false`, không comment/dấu phẩy thừa, số không ở dạng chuỗi; enum chỉ nhận **đúng tên** (không số, không sai hoa thường, không tổ hợp `A, B`); `schemaVersion = 1`; nonce 43 ký tự base64url; **bộ tham số phải khớp chính xác** hành động (thiếu hoặc thừa đều từ chối); kiểm giá trị (đường dẫn ổ cục bộ tuyệt đối, không UNC/`\\?\`/`..`; tên dịch vụ; IPv4 dạng chuẩn; cổng 1–65535; UpdateID là GUID, 1–100, không trùng; file backup `.json` trong thư mục `Backups`); hạn 2 phút, lệch đồng hồ tối đa 30 giây. |
+| `SecureElevationFileSystem` | Tiến trình admin thao tác trong thư mục user ghi được nên mọi thứ đi qua handle: mở thư mục `...\SentinelLite\Elevation` với `FILE_FLAG_OPEN_REPARSE_POINT`, từ chối reparse point, so `GetFinalPathNameByHandle` với đường dẫn mong đợi (phát hiện junction ở thư mục cha), giữ handle không chia sẻ quyền xóa. File lệnh phải đúng mẫu `req-<32 hex>.json`, không reparse, **không hard link**, ≤ 64 KB, và bị xóa qua chính handle ngay sau khi đọc. File kết quả tạo bằng `CREATE_NEW` và kiểm tra lại đường dẫn thật. |
+| `RegistryNonceLedger` | `HKLM\SOFTWARE\SentinelLite\Elevation\UsedNonces`, lưu SHA-256 của nonce, dọn sau 7 ngày. Người dùng thường không ghi được khóa này. |
+| `ElevatedActionExecutor` | Trình tự: đọc + xóa → parse → tiêu nonce → kiểm chứng lại đối tượng → xác nhận → thực thi → ghi kết quả. Kill: PID dành riêng, start time và đường dẫn phải khớp, `ActionGuard` chặn tiến trình lõi; tiến trình Windows khác thì hộp thoại có cảnh báo mạnh. Dịch vụ lõi (`IsCriticalService`) bị chặn Stop/Disable. Đóng TCP: PID sở hữu kết nối phải trùng PID lúc yêu cầu. |
+| `WindowsElevatedOperations` | Kill kiểm chứng lại trên chính handle sẽ `TerminateProcess` (khi handle còn mở thì PID không thể bị tái sử dụng). Disable trả start type cũ (`PreviousState`) để hoàn tác. Hardening và WUA được nối qua delegate ở Giai đoạn 3. |
+| `ElevatedActionClient` | Phía app: nonce 32 byte ngẫu nhiên, `req-<random>.json` (`CreateNew`), `runas` + `ArgumentList`; Win32 1223 = hủy êm. Chỉ tin `res-<nonce>.json` khi nonce **và** hành động khớp; dọn file cũ quá 10 phút. |
+| `WindowsPrivilegedActionService` | Chặn tiến trình lõi trước khi hiện UAC. Kill tiến trình cùng user thì làm trực tiếp, không UAC; chỉ nâng quyền khi Windows từ chối. |
+
+Test (chỉ dùng thao tác giả, không UAC, không kill/disable thật): parser (schema/allowlist/hạn), executor (PID reuse, đổi đường dẫn, tiến trình/dịch vụ lõi, replay nonce, hủy ở hộp thoại, lỗi thao tác), file system thật trong thư mục tạm (junction thư mục, junction ở thư mục cha, hard link, quá cỡ, không ghi đè kết quả), và vòng đầy đủ client → executor qua launcher giả (gồm kết quả giả mạo có nonce sai).
 
 ## 8. SQLite
 File `%LocalAppData%\SentinelLite\sentinellite.db`, bật WAL + `foreign_keys`. Version schema lưu ở `PRAGMA user_version`; migration nhúng (`Migrations/NNNN_*.sql`) chạy tuần tự trong transaction. DB mới hơn bản app thì từ chối mở và yêu cầu cập nhật app. DB hỏng (`quick_check` ≠ ok, SQLITE_CORRUPT/NOTADB) thì đổi tên thành `.bak-yyyyMMddHHmmss`, tạo DB mới và báo người dùng.

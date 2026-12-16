@@ -13,6 +13,9 @@ public sealed record InstalledSoftware(
     bool IsSystemComponent);
 
 /// <summary>Một mục kiểm tra cấu hình bảo mật.</summary>
+/// <param name="Code">Mã mục kiểm tra (do nền tảng định nghĩa).</param>
+/// <param name="FixCode">Mã sửa tự động do nền tảng cấp cho <c>IPrivilegedActionService.ApplyHardeningAsync</c>; null = không tự sửa (chỉ báo cáo hoặc đang do chính sách tổ chức quản lý).</param>
+/// <param name="ManagedByPolicy">Do Group Policy/chính sách tổ chức quản lý → hiển thị "Do chính sách tổ chức quản lý", tắt nút sửa.</param>
 public sealed record HardeningCheckResult(
     string Code,
     string Title,
@@ -20,8 +23,8 @@ public sealed record HardeningCheckResult(
     string Evidence,
     string Remediation,
     bool ManagedByPolicy,
-    bool CanAutoFix,
-    bool CanRollback);
+    string? FixCode,
+    bool FixRequiresRestart = false);
 
 public enum NetProtocol { Tcp = 0, Udp = 1 }
 

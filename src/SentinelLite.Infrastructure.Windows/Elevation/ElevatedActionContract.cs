@@ -69,6 +69,8 @@ public sealed record ElevatedActionResult
     public string? Message { get; init; }
     public string? BackupPath { get; init; }
     public bool RestartRequired { get; init; }
+    /// <summary>Trạng thái trước khi đổi (vd. start type cũ của dịch vụ) để hoàn tác.</summary>
+    public string? PreviousState { get; init; }
     public DateTimeOffset CompletedUtc { get; init; }
 }
 

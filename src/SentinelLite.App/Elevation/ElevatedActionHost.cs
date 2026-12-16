@@ -1,18 +1,33 @@
+using SentinelLite.Core.Abstractions;
 using SentinelLite.Infrastructure.Windows.Elevation;
+using SentinelLite.Infrastructure.Windows.Platform;
 
 namespace SentinelLite.App.Elevation;
 
 /// <summary>
-/// Nhánh chạy trong tiến trình đã nâng quyền (UAC). Khung kiến trúc – phần kiểm chứng
-/// (schema chặt, nonce + hạn 2 phút, allowlist, kiểm chứng lại đối tượng, hộp thoại xác nhận cuối,
-/// file kết quả tên ngẫu nhiên) được hiện thực ở Giai đoạn 2–3.
+/// Nhánh chạy trong tiến trình đã nâng quyền (UAC). Không khởi tạo WPF, DI, Serilog hay SQLite:
+/// chỉ dựng <see cref="ElevatedActionExecutor"/> với các thành phần thật và chạy đúng một file lệnh.
 /// </summary>
 internal static class ElevatedActionHost
 {
     public static int Run(string requestFilePath)
     {
-        _ = requestFilePath;
-        // Giai đoạn 1: chưa nhận hành động nào → từ chối an toàn.
-        return ElevatedExitCodes.InvalidRequest;
+        try
+        {
+            var profile = WindowsSecurityProfile.ForCurrentMachine();
+            using var files = new SecureElevationFileSystem();
+            var executor = new ElevatedActionExecutor(
+                files,
+                new RegistryNonceLedger(),
+                new MessageBoxPrompt(),
+                new WindowsElevatedOperations(profile),
+                profile,
+                new SystemClock());
+            return executor.Run(requestFilePath);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            return ElevatedExitCodes.Failed;
+        }
     }
 }

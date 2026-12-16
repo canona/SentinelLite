@@ -5,28 +5,47 @@ namespace SentinelLite.Core.Abstractions;
 /// <summary>Tiến độ quét: bước hiện tại + phần trăm (0–100, null nếu không xác định).</summary>
 public sealed record ScanProgress(string Stage, string? Detail, double? Percent);
 
-/// <summary>Nguồn dữ liệu tiến trình/persistence. Hiện thực Windows ở Infrastructure, fake ở Tests.</summary>
+/// <summary>Nguồn dữ liệu tiến trình/persistence. Hiện thực riêng OS ở Infrastructure, fake ở Tests.</summary>
 public interface IAutorunProvider
 {
+    /// <summary>Tên hiển thị nguồn (vd "Tiến trình", "Dịch vụ").</summary>
     string Name { get; }
-    IAsyncEnumerable<AutorunItem> EnumerateAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Liệt kê đối tượng. Lỗi đọc TỪNG mục được ghi vào <see cref="AutorunItem.AccessNote"/>, không ném ra;
+    /// chỉ ném khi cả nguồn không dùng được.
+    /// </summary>
+    Task<IReadOnlyList<AutorunItem>> EnumerateAsync(CancellationToken cancellationToken);
 }
 
-/// <summary>Kiểm tra chữ ký số (Authenticode nhúng + catalog). Không bao giờ trả Unsigned khi kiểm tra lỗi.</summary>
+/// <summary>Kiểm tra chữ ký số. Không bao giờ trả Unsigned khi kiểm tra lỗi.</summary>
 public interface ISignatureVerifier
 {
     Task<SignatureInfo> VerifyAsync(string filePath, CancellationToken cancellationToken);
 }
 
-/// <summary>Tính danh tính file (kích thước, thời điểm sửa, SHA-256).</summary>
+/// <summary>Thông tin file đọc nhanh (không băm).</summary>
+public sealed record FileStat(string NormalizedPath, long Size, DateTimeOffset LastWriteUtc);
+
+public enum FileAccessOutcome { Ok = 0, NotFound = 1, AccessDenied = 2, Error = 3 }
+
+public sealed record FileStatResult(FileAccessOutcome Outcome, FileStat? Stat, string? Detail);
+
+/// <summary>Đọc kích thước/thời điểm sửa và tính SHA-256 theo quy tắc đường dẫn của OS.</summary>
 public interface IFileIdentityProvider
 {
-    Task<FileIdentity?> GetIdentityAsync(string filePath, CancellationToken cancellationToken);
+    FileStatResult Stat(string filePath);
+    Task<string> ComputeSha256Async(string filePath, CancellationToken cancellationToken);
 }
 
-/// <summary>Cache chữ ký theo <see cref="FileIdentity"/>. Cache không có nghĩa "an toàn vĩnh viễn".</summary>
+/// <summary>Cache chữ ký theo <see cref="FileIdentity"/>. Cache KHÔNG có nghĩa "an toàn vĩnh viễn".</summary>
 public interface ISignatureCache
 {
+    /// <summary>
+    /// Đường đi nhanh cho Quét nhanh: tra theo (đường dẫn, kích thước, thời điểm sửa) để khỏi băm lại.
+    /// Quét sâu không dùng hàm này (luôn băm và kiểm tra lại).
+    /// </summary>
+    Task<(FileIdentity Identity, SignatureInfo Signature)?> TryGetByStatAsync(FileStat stat, CancellationToken cancellationToken);
     Task<SignatureInfo?> TryGetAsync(FileIdentity identity, CancellationToken cancellationToken);
     Task StoreAsync(FileIdentity identity, SignatureInfo info, CancellationToken cancellationToken);
 }

@@ -30,6 +30,8 @@ public sealed record AutorunItem
     public string? StartMode { get; init; }
     /// <summary>Vị trí persistence (khóa registry, thư mục, đường dẫn task...).</summary>
     public string? Location { get; init; }
+    /// <summary>Chạy ngầm: service/task/mục khởi động, hoặc tiến trình không có cửa sổ hiển thị.</summary>
+    public bool IsBackground { get; init; }
     /// <summary>Ghi chú khi không đủ quyền đọc. Không coi là rủi ro.</summary>
     public string? AccessNote { get; init; }
 
