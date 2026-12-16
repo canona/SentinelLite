@@ -1,0 +1,31 @@
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{json,xml,csproj,props,targets,xaml,yml,yaml}]
+indent_size = 2
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:suggestion
+dotnet_sort_system_directives_first = true
+# CA1416: platform compatibility – Windows-only projects target net10.0-windows.
+# CA1848/CA1873: LoggerMessage delegates – không bắt buộc cho app desktop.
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1873.severity = none
+# CA2007: ConfigureAwait – app WPF cần quay về UI context ở tầng ViewModel; thư viện tự quyết.
+dotnet_diagnostic.CA2007.severity = none
+# CA1031: bắt Exception chung là có chủ đích tại ranh giới (mỗi mục quét lỗi không làm hỏng cả lần quét).
+dotnet_diagnostic.CA1031.severity = none
+# CA1303: chuỗi giao diện tiếng Việt viết trực tiếp (v1 không đa ngôn ngữ).
+dotnet_diagnostic.CA1303.severity = none
+
+[tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1515.severity = none
+dotnet_diagnostic.CA2201.severity = none
+dotnet_diagnostic.CA1861.severity = none

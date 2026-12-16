@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SentinelLite.App/SentinelLite.App.csproj" />
+    <Project Path="src/SentinelLite.Core/SentinelLite.Core.csproj" />
+    <Project Path="src/SentinelLite.Data/SentinelLite.Data.csproj" />
+    <Project Path="src/SentinelLite.Infrastructure.Windows/SentinelLite.Infrastructure.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SentinelLite.Tests/SentinelLite.Tests.csproj" />
+  </Folder>
+</Solution>

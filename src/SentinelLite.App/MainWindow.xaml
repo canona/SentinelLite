@@ -1,0 +1,27 @@
+<Window x:Class="SentinelLite.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SentinelLite" Width="1280" Height="760" MinWidth="1024" MinHeight="640"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="13" WindowStartupLocation="CenterScreen">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="210" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+    <!-- Sidebar: Dashboard, Dịch vụ & Tiến trình, Lỗ hổng & Bảo mật, Cổng mạng, Cài đặt, Giới thiệu -->
+    <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+      <StackPanel Margin="8,16">
+        <TextBlock Text="SentinelLite" FontSize="18" FontWeight="SemiBold" Margin="12,0,0,16" />
+        <TextBlock Text="Dashboard" Margin="12,8" />
+        <TextBlock Text="Dịch vụ &amp; Tiến trình" Margin="12,8" />
+        <TextBlock Text="Lỗ hổng &amp; Bảo mật" Margin="12,8" />
+        <TextBlock Text="Cổng mạng" Margin="12,8" />
+        <TextBlock Text="Cài đặt" Margin="12,8" />
+        <TextBlock Text="Giới thiệu" Margin="12,8" />
+      </StackPanel>
+    </Border>
+    <TextBlock Grid.Column="1" Margin="24" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap"
+               Text="Khung giao diện Giai đoạn 1. Các màn hình được hiện thực ở Giai đoạn 4." />
+  </Grid>
+</Window>

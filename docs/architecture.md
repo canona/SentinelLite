@@ -1,0 +1,183 @@
+# Kiến trúc SentinelLite v1
+
+Tài liệu này chốt kiến trúc ở cuối **Giai đoạn 1**, theo đặc tả [Prompt-SentinelLite-hoan-thien-san-pham-v3.md](Prompt-SentinelLite-hoan-thien-san-pham-v3.md) và bố cục mockup [SentinelLite-v2-Mockup-Flow.png](SentinelLite-v2-Mockup-Flow.png).
+
+## 0. Quyết định đã chốt ở Giai đoạn 1 (lệch so với văn bản gốc)
+
+| # | Văn bản gốc | Quyết định | Lý do |
+|---|---|---|---|
+| D1 | Thư mục `D:\ThucHanhAI\sentinel-lite` | Dùng `G:\SentinelLite` | Người dùng đặt tài liệu và mở workspace tại đây. |
+| D2 | Mockup: .NET 8, RAM < 60MB, quét < 5s | Theo đặc tả v3: .NET 10 LTS, ≤ 120MB idle, ≤ 10s quét nhanh khi cache ấm | Đặc tả v3 là bản "khóa cứng", mới hơn mockup. Mockup chỉ dùng cho bố cục giao diện. |
+| D3 | Windows 10 22H2+ | TFM `net10.0-windows` (không gắn phiên bản Windows SDK); kiểm tra build ≥ 19045 và không phải Server lúc khởi động | Không kéo thêm WinRT projection (~25MB), giữ RAM thấp. |
+| D4 | Đối chiếu CVE: "chọn một cách" | **Tự đánh giá cấu hình NVD tại máy** (xem §6) | Phiên bản đọc từ registry thường không trùng tên CPE trong từ điển NVD (Java `8u421`, Chrome 4 đoạn), nên tra `cpeName` sẽ bỏ sót. |
+| D5 | Teams | Chỉ Teams classic (khóa Uninstall) | Teams mới là gói MSIX, không có trong khóa Uninstall. Ghi vào roadmap. |
+| D6 | OSV.dev | Chưa có sản phẩm nào trong catalog có ecosystem OSV rõ ràng → OSV tắt (trường `osvEcosystem` để sẵn) | Đặc tả cấm dùng OSV tra tên ứng dụng Windows tùy ý. |
+| D7 | Test runner | xUnit v3 + Microsoft.Testing.Platform (`dotnet test --solution SentinelLite.slnx`) | .NET 10 SDK không còn hỗ trợ VSTest cho xUnit v3. |
+| D8 | Nguồn NuGet | `nuget.config` chỉ nuget.org + package source mapping | Máy build có thêm nguồn bên thứ ba, cần chặn trộn nguồn (an toàn chuỗi cung ứng). |
+
+## 1. Phân tầng
+
+```
+SentinelLite.App (WPF, net10.0-windows)  ── Program.Main ──┬─ --elevated-action → ElevatedActionHost (không WPF App/DI/mutex)
+   │ MVVM (CommunityToolkit), DI, Serilog                   └─ UI bình thường (single-instance mutex)
+   ├──► SentinelLite.Infrastructure.Windows (net10.0-windows): P/Invoke, registry, Task Scheduler COM, WUA COM late-binding, IP Helper, winget
+   ├──► SentinelLite.Data (net10.0): SQLite migration + repository
+   └──► SentinelLite.Core (net10.0): model, risk engine, security score, catalog, version comparer, NVD matcher, interface
+SentinelLite.Tests (xUnit v3) ──► tất cả; fake provider cho Core
+```
+
+- **Core** không tham chiếu WPF, registry, P/Invoke. Mọi nguồn dữ liệu hệ thống đi qua interface (`IAutorunProvider`, `ISignatureVerifier`, `ISoftwareInventoryProvider`, `IHardeningProvider`, `INetworkProvider`, `IClock`…), nên risk engine, matcher và score test được hoàn toàn bằng fake.
+- **Data** chỉ phụ thuộc Core. App chính là tiến trình duy nhất ghi SQLite.
+- **Infrastructure.Windows** hiện thực interface của Core. Mỗi provider tự bắt lỗi theo từng mục: một mục đọc lỗi không làm hỏng cả lần quét, mà trả `AccessNote`/`Unknown`.
+
+## 2. Luồng xử lý (theo sơ đồ mockup)
+
+```
+Khởi chạy → Dashboard (Quét nhanh / Quét sâu)
+  → ScanOrchestrator: Parallel.ForEachAsync, MaxDOP = max(2, ProcessorCount/2), CancellationToken + IProgress<ScanProgress>
+      ├ M1 Persistence & Process → SignatureService (cache) → RiskEngine
+      ├ M2 SoftwareInventory + Hardening
+      ├ M3 Network (IP Helper) → gắn cờ dựa trên kết quả M1
+      └ M4 (chỉ Quét sâu / Đồng bộ) ThreatFeedService → CveMatcher
+  → SQLite (ScanRuns, Findings, SoftwareInventory, CveMatches) → SecurityScore → Dashboard & cảnh báo KEV
+  → Hành động: xác nhận → (Backup) → elevator/winget → audit log → quét lại để kiểm chứng → Hoàn tác
+  → Xuất báo cáo JSON/HTML (đã mask, cảnh báo dữ liệu nhạy cảm)
+```
+
+| | Quét nhanh | Quét sâu |
+|---|---|---|
+| Tiến trình + persistence | ✔ | ✔ |
+| Hardening + cổng mạng | ✔ | ✔ |
+| Chữ ký số | dùng cache | kiểm tra lại toàn bộ, bỏ qua cache |
+| Đối chiếu CVE | từ cache NVD/KEV sẵn có | đồng bộ NVD/KEV mới nhất rồi đối chiếu |
+
+## 3. Module 1: Persistence, tiến trình, chữ ký
+
+| Nguồn | Cách đọc |
+|---|---|
+| Services | SCM (`EnumServicesStatusEx`, `QueryServiceConfig`) + registry `Parameters\ServiceDll` cho dịch vụ svchost |
+| Scheduled Tasks | Task Scheduler COM (`Schedule.Service`), đệ quy thư mục; không parse `schtasks` |
+| Run/RunOnce | HKLM + HKCU, cả `RegistryView.Registry64` và `Registry32` |
+| Startup folders | `CSIDL_STARTUP` (user) + `CSIDL_COMMON_STARTUP` |
+| Processes | Toolhelp32 (PID/PPID) + `QueryFullProcessImageName` + `NtQueryInformationProcess(ProcessCommandLineInformation)` + `GetProcessTimes` + token owner |
+
+- Đường dẫn binary: mở rộng biến môi trường, tách tham số theo quy tắc `CommandLineToArgvW`, xử lý đường dẫn không có ngoặc kép chứa khoảng trắng (thử dần từng tiền tố tồn tại).
+- Command-line không đọc được (tiến trình protected, thiếu quyền) → `CommandLineUnavailableReason`, **không** cộng điểm rủi ro.
+- **Chữ ký số**: `WinVerifyTrust` (embedded) → nếu không có chữ ký nhúng thì `CryptCATAdminAcquireContext2` / `CryptCATAdminCalcHashFromFileHandle2` / `CryptCATAdminEnumCatalogFromHash` → `WinVerifyTrust` với `WINTRUST_CATALOG_INFO`. Tên signer đọc từ `WTHelperProvDataFromStateData` → chứng thư lá. Timeout riêng cho từng file. Lỗi hoặc timeout trả `Unknown`, không bao giờ trả `Unsigned`.
+- **Cache chữ ký**: khóa (đường dẫn chuẩn hóa, kích thước, LastWriteUtc, SHA-256). SHA-256 chỉ tính lại khi kích thước hoặc thời gian sửa đổi khác với lần trước. Cache chỉ tránh việc kiểm tra lại, không phải kết luận "an toàn vĩnh viễn".
+
+### Risk scoring (cộng dồn, hiển thị từng lý do)
+| Mã | Điều kiện | Điểm |
+|---|---|---|
+| SIG_INVALID | Chữ ký Invalid | +60 |
+| SIG_UNSIGNED | Unsigned | +30 |
+| SIG_UNKNOWN | Unknown/Error | +10 |
+| PATH_USER_WRITABLE | %TEMP%, %APPDATA%, C:\Users\Public, Downloads | +25 |
+| NAME_MASQUERADE | Tên tiến trình hệ thống (svchost, lsass, csrss, smss, winlogon, explorer, dllhost, rundll32, services, wininit, spoolsv, taskhostw…) nằm ngoài đường dẫn hệ thống hợp lệ | +50 |
+| SYSTEM_USER_PATH | Service/task chạy SYSTEM, binary ở thư mục user ghi được | +40 |
+| CMD_SUSPICIOUS | `powershell -enc`, `mshta http`, `rundll32` + DLL thư mục user, `certutil -urlcache` | +30 |
+| TRUSTED_MS_CAP | Chữ ký hợp lệ của Microsoft + đường dẫn hệ thống chuẩn | trần tối đa 10 |
+
+Phân loại: 0–9 Safe, 10–29 Low, 30–59 Medium, 60–89 High, ≥ 90 Critical.
+Whitelist khớp theo bộ ba (đường dẫn, SHA-256, signer). Hash đổi thì whitelist mất hiệu lực và cảnh báo lại. Mục whitelist có thể có ngày hết hạn.
+
+## 4. Module 2: Inventory & Hardening
+
+- Uninstall keys: HKLM (64 + 32) và HKCU (64 + 32). Khử trùng lặp theo (DisplayName, DisplayVersion, Publisher). Bỏ `SystemComponent=1`, `ParentKeyName`, `ReleaseType` (Update/Hotfix/Security Update), mục có tên dạng `KB\d+`. Có bộ lọc "hiển thị tất cả".
+- Hardening (Đạt / Chưa đạt / Không xác định + bằng chứng + cách khắc phục + cờ GPO):
+
+| Mục | Nguồn đọc | Tự sửa? |
+|---|---|---|
+| Windows build + Windows Update | registry `CurrentVersion` + WUA `IUpdateSearcher` ("IsInstalled=0 and Type='Software'", lọc phân loại Security) | Cài qua elevator |
+| Defender / AV khác | WMI `root\SecurityCenter2\AntiVirusProduct` + `root\Microsoft\Windows\Defender\MSFT_MpComputerStatus` | Không |
+| Firewall 3 profile | `HNetCfg.FwPolicy2` COM | Không |
+| UAC | `HKLM\...\Policies\System\EnableLUA`, `ConsentPromptBehaviorAdmin` | `EnableUac` |
+| SMBv1 | `MSFT_SmbServerConfiguration` (WMI) hoặc `LanmanServer\Parameters\SMB1` + trạng thái optional feature | `DisableSmbV1` |
+| RDP | `fDenyTSConnections` + rule firewall cổng 3389 (RemoteAddresses có `Any`/Internet hay chỉ `LocalSubnet`) | `BlockRdpExternal` |
+| BitLocker, Secure Boot | `Win32_EncryptableVolume`, `HKLM\...\SecureBoot\State\UEFISecureBootEnabled` | Không (chỉ báo cáo) |
+
+- Phát hiện GPO: giá trị nằm dưới `HKLM\SOFTWARE\Policies\...` (hoặc khóa chính sách tương ứng) → "Do chính sách tổ chức quản lý", tắt nút sửa.
+- Defender tắt nhưng SecurityCenter2 có AV khác đang bật và cập nhật → "Defender tắt vì có AV khác bảo vệ", không tính là Chưa đạt.
+
+## 5. Module 3: Mạng
+`GetExtendedTcpTable`/`GetExtendedUdpTable` (AF_INET + AF_INET6, `*_OWNER_PID_ALL`) → ánh xạ PID sang tiến trình/Finding của M1. Gắn cờ: tiến trình Unsigned/High đang ESTABLISHED tới IP công cộng (loại trừ RFC1918, loopback, link-local, CGNAT, ULA); cổng LISTENING của tiến trình không rõ nguồn gốc. Đóng kết nối: `SetTcpEntry(MIB_TCP_STATE_DELETE_TCB)`, chỉ IPv4 TCP (API không hỗ trợ IPv6), cần quyền admin, nên đi qua elevator (`CloseTcpConnection`). UDP không có nút đóng.
+
+## 6. Module 4: Threat Intelligence
+
+### 6.1 Catalog
+`catalog/product-catalog.json` (xem [product-catalog.md](product-catalog.md)). Ở mỗi mục, các trường CPE, Winget, URL được kiểm chứng riêng bằng `tools/VerifyCatalog.cs`. Bằng chứng nằm trong [catalog-verification-report.md](catalog-verification-report.md).
+
+Mức tin cậy:
+- **Confirmed**: DisplayName khớp regex, Publisher khớp (nếu catalog có), CPE đã kiểm chứng, `versionMatchingSupported`, đọc được DisplayVersion. Chỉ mức này mới kết luận CVE, tính điểm và có nút "Vá ngay" (khi Winget ID cũng đã kiểm chứng).
+- **Probable**: khớp tên nhưng thiếu một trong các điều kiện trên → "Cần xác minh thủ công", không tính điểm.
+- **Unknown**: không khớp catalog.
+
+### 6.2 Đối chiếu NVD: quyết định D4
+- Mỗi CPE sản phẩm (cấp `vendor:product`) được đồng bộ bằng `GET /rest/json/cves/2.0?virtualMatchString=<cpe>`, phân trang theo `totalResults`/`resultsPerPage` (2000), lưu `NvdCves` (kèm `configurations` JSON) và `NvdCpeCves`.
+- Đồng bộ tăng dần: lần sau dùng `lastModStartDate`/`lastModEndDate` (cửa sổ ≤ 120 ngày, chia nhiều cửa sổ nếu cần).
+- **Đánh giá tại máy** đúng tiêu chí NVD: duyệt `configurations[]` → `nodes[]` (operator AND/OR, `negate`) → `cpeMatch[]` (`vulnerable`, `criteria`, `versionStartIncluding/Excluding`, `versionEndIncluding/Excluding`). Một CVE ảnh hưởng máy khi có ít nhất một configuration đánh giá đúng. Với node AND (vd. ứng dụng chạy trên `o:microsoft:windows`), điều kiện nền tảng `vulnerable=false` được coi là thỏa mãn vì máy chạy Windows; các nền tảng khác (`o:apple`, `o:linux`) thì không.
+- `criteria` có version cụ thể (không phải `*`) thì so bằng; `-`/`NA` thì bỏ qua.
+- **VersionComparer**: tách theo đoạn số/chữ (`8u421` → [8, "u", 421]), so số theo giá trị, so chữ theo thứ tự ordinal ignore-case; đoạn thiếu được coi là 0. Có bước chuẩn hóa theo `versionScheme`: `java` (DisplayVersion `8.0.4210.x` → `1.8.0` + `update_421`), `office` (không so dải, tối đa Probable).
+- Rate limit: hàng đợi token-bucket (không key: 5/30s; có key: 50/30s), retry backoff khi gặp 403/429/503, cache theo CPE + thời điểm đồng bộ. Lỗi mạng thì dùng cache và hiển thị "dữ liệu lúc HH:mm dd/MM".
+- API key lưu trong Windows Credential Manager (`CredWrite`, target `SentinelLite/NVD`), không ghi log.
+
+### 6.3 Nguồn khác
+- **CISA KEV**: `https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json`, cache `KevEntries`. Nhãn [KHẨN CẤP - CISA KEV] chỉ gắn khi CVE **Confirmed** trùng `cveID`.
+- **NCSC VN**: chỉ bật khi người dùng nhập URL feed trong Cài đặt (mặc định trống). URL chính thức được kiểm chứng ở Giai đoạn 3; nếu không có feed ổn định thì không bịa URL. RSS/Atom được parse bằng `XmlReader` với `DtdProcessing.Prohibit` và `XmlResolver = null`.
+- **HTTP chung**: chỉ HTTPS, giới hạn dung lượng (KEV ≤ 10MB, mỗi trang NVD ≤ 50MB đọc stream, NCSC ≤ 2MB), timeout, kiểm tra Content-Type, đọc stream (`Utf8JsonReader`/`JsonDocument` theo trang) để giữ RAM ≤ 250MB.
+- **Tự đồng bộ** khi mở app nếu lần trước cách > 12 giờ (cài đặt, mặc định bật). Không chạy nền khi app đã đóng.
+
+### 6.4 Vá lỗi
+- **winget** (quyền user, không qua elevator): `winget upgrade --id <id> --exact --silent --accept-source-agreements --accept-package-agreements`, truyền bằng `ArgumentList`, ID lấy từ `CatalogProduct.ResolveVerifiedWingetId`. Log được stream ra UI, có timeout và nút hủy. Mã thoát đặc biệt: `0x8A15002B` (không có bản cập nhật / đã mới nhất), `0x8A150109` (cần khởi động lại để hoàn tất) / 3010, `0x8A150101`… (ứng dụng đang chạy). Sau khi vá, đọc lại DisplayVersion để kiểm chứng, không chỉ tin mã thoát.
+- **Vá tất cả khẩn cấp**: hiện danh sách, xác nhận một lần, vá tuần tự; gói lỗi không dừng các gói sau; tổng kết từng gói.
+- **WUA**: `Type.GetTypeFromProgID("Microsoft.Update.Session")` (late binding, `dynamic`) sau interface `IWindowsUpdateClient` (có fake). Search chạy trên luồng nền với tiến độ; UI cho hủy (tác vụ COM được bỏ, kết quả bị loại). EULA chỉ chấp nhận sau khi người dùng xác nhận. Download/Install qua elevator (`InstallWindowsUpdates` + danh sách UpdateID đã xác nhận; elevator tự search lại và chỉ cài các ID khớp). Tôn trọng WSUS (`ServerSelection` mặc định). Không tự restart.
+- **Hardening** (qua elevator): backup JSON trạng thái + `.reg`/`.wfw` khi áp dụng được vào `Backups\<yyyyMMdd-HHmmss>-<code>\`. Không ghi đè backup gốc: nếu đã có backup chưa hoàn tác cho cùng mã thì giữ backup cũ. Thao tác idempotent: rule firewall `SentinelLite-BlockRDP-External` kiểm tra tồn tại trước khi tạo. Hoàn tác khôi phục đúng giá trị cũ rồi kiểm chứng lại; ghi rõ mục cần restart.
+
+## 7. Mô hình quyền & elevator (bề mặt leo thang đặc quyền)
+
+```
+App (asInvoker)                                    SentinelLite.App.exe --elevated-action <req.json>  (runas)
+ 1. Tạo ElevatedActionRequest {schemaVersion, nonce(32B), createdUtc, action ∈ enum, tham số}
+ 2. Ghi %LocalAppData%\SentinelLite\Elevation\req-<random>.json
+ 3. ProcessStartInfo(Verb="runas", UseShellExecute=true)  ──UAC──►  Main: rẽ nhánh trước WPF App/DI/mutex
+    (người dùng từ chối UAC: Win32Exception 1223 → hủy êm)          a. Đọc file → XÓA NGAY
+                                                                    b. Schema chặt (trường lạ → từ chối), action ∈ allowlist,
+                                                                       tham số đúng kiểu cho action, hạn 2 phút, nonce chưa dùng
+                                                                       (sổ nonce đã dùng nằm trong thư mục chỉ admin ghi được)
+                                                                    c. Kiểm chứng lại đối tượng: PID + start time + image path;
+                                                                       chặn lsass/csrss/smss/wininit/services/winlogon/System;
+                                                                       hardening chỉ nhận HardeningCode; backup path phải nằm trong Backups\
+                                                                    d. Hộp thoại xác nhận cuối (Win32 TaskDialog, không WPF) mô tả đúng hành động
+                                                                    e. Thực thi → ghi res-<random>-<nonce>.json → mã thoát
+ 4. Đọc kết quả, kiểm tra nonce khớp → ghi AuditLog/BackupHistory (chỉ app chính ghi SQLite)
+```
+Không có action "chạy lệnh tùy ý". Elevator không nhận đường dẫn exe, lệnh shell hay Package ID từ JSON.
+
+## 8. SQLite
+File `%LocalAppData%\SentinelLite\sentinellite.db`, bật WAL + `foreign_keys`. Version schema lưu ở `PRAGMA user_version`; migration nhúng (`Migrations/NNNN_*.sql`) chạy tuần tự trong transaction. DB mới hơn bản app thì từ chối mở và yêu cầu cập nhật app. DB hỏng (`quick_check` ≠ ok, SQLITE_CORRUPT/NOTADB) thì đổi tên thành `.bak-yyyyMMddHHmmss`, tạo DB mới và báo người dùng.
+
+Bảng (v1): `FileSignatureCache`, `ScanRuns`, `Findings`, `Whitelist`, `SoftwareInventory`, `ProductCatalogMeta`, `NvdCves`, `NvdCpeCves`, `NvdCpeSync`, `CveMatches`, `KevEntries`, `FeedSyncState`, `NcscFeedItems`, `PatchHistory`, `BackupHistory`, `AuditLog`, `Settings`. Retention: giữ 30 `ScanRuns` gần nhất (cascade sang Findings/SoftwareInventory/CveMatches); có lệnh xóa cache.
+
+## 9. Điểm bảo mật (Dashboard)
+Bắt đầu từ 100 và trừ theo từng nhóm. Mỗi nhóm có trần trừ riêng để một nhóm không kéo điểm về 0. Bấm vào điểm để xem từng khoản trừ.
+
+| Nhóm | Mức trừ | Trần nhóm |
+|---|---|---|
+| Persistence/tiến trình | Critical −10, High −5 (mỗi mục, không tính mục whitelist) | −30 |
+| CVE Confirmed | CVSS ≥ 9.0: −8; 7.0–8.9: −5; 4.0–6.9: −2; < 4.0: −1 | −30 |
+| CVE Confirmed ∈ CISA KEV | −15 mỗi CVE (thay cho mức CVSS của CVE đó) | −30 |
+| Hardening Chưa đạt | −5 mỗi mục; "không có bảo vệ AV nào" hoặc "cả 3 profile firewall tắt": −10 | −20 |
+
+Probable và "Không xác định" không bị trừ điểm. Nhãn: 90–100 An toàn, 75–89 Khá an toàn, 50–74 Cần chú ý, < 50 Nguy hiểm.
+
+## 10. Hiệu năng
+- Mọi tác vụ quét chạy ngoài UI thread, `Parallel.ForEachAsync` với MaxDOP = max(2, ProcessorCount/2); mỗi file kiểm tra chữ ký có timeout riêng (mặc định 5s).
+- DataGrid dùng `VirtualizingPanel.IsVirtualizing=True`, `VirtualizationMode=Recycling`.
+- Không giữ toàn bộ dữ liệu NVD trong RAM: xử lý theo trang và ghi xuống SQLite.
+- Đo Private Working Set bằng `Get-Process SentinelLite.App | Select PrivateMemorySize64` (và Performance Monitor counter `Process(SentinelLite.App)\Working Set - Private`), ghi vào báo cáo nghiệm thu.
+
+## 11. Đóng gói
+Framework-dependent `win-x64` (`dotnet publish -c Release -r win-x64 --self-contained false`). Có installer Inno Setup (`installer/SentinelLite.iss`, kiểm tra .NET 10 Desktop Runtime và gỡ rule firewall `SentinelLite-*` khi gỡ cài đặt) và bản portable ZIP. Ký số (code signing) là bước phát hành riêng, không tự ký bằng chứng thư tự tạo.
+
+## 12. Ngoài phạm vi v1 (roadmap)
+WMI event subscription, COM hijack, IFEO, AppInit_DLLs, browser extension; Teams MSIX/Appx inventory; quét nhiều máy; dịch vụ nền; OSV khi có sản phẩm có ecosystem rõ ràng.
