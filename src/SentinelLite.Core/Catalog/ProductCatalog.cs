@@ -33,10 +33,13 @@ public sealed record CatalogProduct
     [JsonPropertyName("publisherPattern")] public string? PublisherPattern { get; init; }
     /// <summary>CPE 2.3 cấp sản phẩm, phần version = '*'.</summary>
     [JsonPropertyName("cpe")] public string? Cpe { get; init; }
-    /// <summary>Winget Package ID duy nhất (null nếu không có / phụ thuộc nhánh phiên bản).</summary>
-    [JsonPropertyName("wingetId")] public string? WingetId { get; init; }
-    /// <summary>Winget ID theo tiền tố phiên bản (vd Python "3.12" → "Python.Python.3.12").</summary>
-    [JsonPropertyName("wingetIdByVersionPrefix")] public IReadOnlyDictionary<string, string>? WingetIdByVersionPrefix { get; init; }
+    /// <summary>
+    /// Package ID theo trình quản lý gói (khóa = tên trình quản lý, vd "winget"; bản Linux thêm "apt"/"dnf").
+    /// Core không biết trình quản lý nào; Infrastructure của từng nền tảng hỏi đúng khóa của mình.
+    /// </summary>
+    [JsonPropertyName("packageIds")] public IReadOnlyDictionary<string, string>? PackageIds { get; init; }
+    /// <summary>Package ID theo tiền tố phiên bản, cho sản phẩm mà ID phụ thuộc nhánh (vd Python "3.12" → "Python.Python.3.12").</summary>
+    [JsonPropertyName("packageIdsByVersionPrefix")] public IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>>? PackageIdsByVersionPrefix { get; init; }
     [JsonPropertyName("officialUrl")] public string? OfficialUrl { get; init; }
     /// <summary>Kiểu chuẩn hóa phiên bản trước khi so với NVD: dotted | java | office.</summary>
     [JsonPropertyName("versionScheme")] public string VersionScheme { get; init; } = "dotted";
@@ -55,26 +58,31 @@ public sealed record CatalogProduct
     [JsonIgnore]
     public bool CanConfirm => Cpe is not null && Verification.Cpe?.Verified == true && VersionMatchingSupported;
 
-    /// <summary>Trả Winget ID đã kiểm chứng cho phiên bản đang cài, hoặc null (→ không có nút Vá ngay).</summary>
-    public string? ResolveVerifiedWingetId(string? installedVersion)
+    /// <summary>
+    /// Trả Package ID đã kiểm chứng của <paramref name="packageManager"/> cho phiên bản đang cài, hoặc null (→ không có nút Vá ngay).
+    /// Chỉ sản phẩm đủ điều kiện Confirmed mới có Package ID.
+    /// </summary>
+    public string? ResolveVerifiedPackageId(string packageManager, string? installedVersion)
     {
-        if (!CanConfirm || Verification.Winget?.Verified != true)
+        if (!CanConfirm || Verification.Packages is null ||
+            !Verification.Packages.TryGetValue(packageManager, out var v) || !v.Verified)
         {
             return null;
         }
 
-        if (WingetId is not null)
+        if (PackageIds is not null && PackageIds.TryGetValue(packageManager, out var id))
         {
-            return WingetId;
+            return id;
         }
 
-        if (WingetIdByVersionPrefix is null || string.IsNullOrWhiteSpace(installedVersion))
+        if (PackageIdsByVersionPrefix is null || !PackageIdsByVersionPrefix.TryGetValue(packageManager, out var map) ||
+            string.IsNullOrWhiteSpace(installedVersion))
         {
             return null;
         }
 
         // Tiền tố dài nhất khớp trước; phải khớp trọn đoạn ("3.1" không khớp "3.12.4").
-        return WingetIdByVersionPrefix
+        return map
             .Where(kv => installedVersion == kv.Key || installedVersion.StartsWith(kv.Key + ".", StringComparison.Ordinal))
             .OrderByDescending(kv => kv.Key.Length)
             .Select(kv => kv.Value)
@@ -92,7 +100,8 @@ public sealed record CatalogVerification
     /// <summary>Ngày chạy kiểm chứng gần nhất (yyyy-MM-dd), null nếu chưa từng.</summary>
     [JsonPropertyName("verifiedDate")] public DateOnly? VerifiedDate { get; init; }
     [JsonPropertyName("cpe")] public FieldVerification? Cpe { get; init; }
-    [JsonPropertyName("winget")] public FieldVerification? Winget { get; init; }
+    /// <summary>Kiểm chứng Package ID theo từng trình quản lý gói (khóa trùng với <see cref="CatalogProduct.PackageIds"/>).</summary>
+    [JsonPropertyName("packages")] public IReadOnlyDictionary<string, FieldVerification>? Packages { get; init; }
     [JsonPropertyName("url")] public FieldVerification? Url { get; init; }
 }
 

@@ -13,6 +13,7 @@ Tài liệu này chốt kiến trúc ở cuối **Giai đoạn 1**, theo đặc 
 | D5 | Teams | Chỉ Teams classic (khóa Uninstall) | Teams mới là gói MSIX, không có trong khóa Uninstall. Ghi vào roadmap. |
 | D6 | OSV.dev | Chưa có sản phẩm nào trong catalog có ecosystem OSV rõ ràng → OSV tắt (trường `osvEcosystem` để sẵn) | Đặc tả cấm dùng OSV tra tên ứng dụng Windows tùy ý. |
 | D7 | Test runner | xUnit v3 + Microsoft.Testing.Platform (`dotnet test --solution SentinelLite.slnx`) | .NET 10 SDK không còn hỗ trợ VSTest cho xUnit v3. |
+| D9 | (Bổ sung khi duyệt kiến trúc) | **Core và Data trung lập hệ điều hành.** Mọi thứ riêng OS qua interface trong Core, hiện thực ở Infrastructure.Windows; v2 thêm Infrastructure.Linux không sửa Core | Yêu cầu của người dùng khi duyệt Giai đoạn 1. Xem §1.1. |
 | D8 | Nguồn NuGet | `nuget.config` chỉ nuget.org + package source mapping | Máy build có thêm nguồn bên thứ ba, cần chặn trộn nguồn (an toàn chuỗi cung ứng). |
 
 ## 1. Phân tầng
@@ -26,9 +27,23 @@ SentinelLite.App (WPF, net10.0-windows)  ── Program.Main ──┬─ --elev
 SentinelLite.Tests (xUnit v3) ──► tất cả; fake provider cho Core
 ```
 
-- **Core** không tham chiếu WPF, registry, P/Invoke. Mọi nguồn dữ liệu hệ thống đi qua interface (`IAutorunProvider`, `ISignatureVerifier`, `ISoftwareInventoryProvider`, `IHardeningProvider`, `INetworkProvider`, `IClock`…), nên risk engine, matcher và score test được hoàn toàn bằng fake.
-- **Data** chỉ phụ thuộc Core. App chính là tiến trình duy nhất ghi SQLite.
+- **Core** không tham chiếu bất cứ API riêng hệ điều hành nào (§1.1). Mọi nguồn dữ liệu hệ thống đi qua interface (`IAutorunProvider`, `ISignatureVerifier`, `IFileIdentityProvider`, `IPlatformSecurityProfile`, `ISoftwareInventoryProvider`, `IHardeningProvider`, `INetworkProvider`, `IPrivilegedActionService`, `IPatchChannel`, `IClock`…), nên risk engine, matcher và score test được hoàn toàn bằng fake.
+- **Data** chỉ phụ thuộc Core, cũng trung lập nền tảng. App chính là tiến trình duy nhất ghi SQLite.
 - **Infrastructure.Windows** hiện thực interface của Core. Mỗi provider tự bắt lỗi theo từng mục: một mục đọc lỗi không làm hỏng cả lần quét, mà trả `AccessNote`/`Unknown`.
+
+### 1.1 Ràng buộc trung lập nền tảng (D9)
+
+| Thuộc Core (trung lập) | Thuộc Infrastructure.Windows (riêng OS) |
+|---|---|
+| `AutorunKind` chung: Process / Service / ScheduledTask / StartupEntry; cơ chế cụ thể là chuỗi `Mechanism` | Run/RunOnce, Startup folder, SCM, Task Scheduler COM |
+| `RiskEngine`: trọng số điểm (+60/+30/+10/+25/+50/+40/+30, trần 10) | `WindowsSecurityProfile : IPlatformSecurityProfile`: thư mục hệ thống/user-writable, tên tiến trình hệ thống và vị trí hợp lệ, mẫu command-line đáng ngờ (powershell -enc, mshta, certutil, rundll32), tài khoản đặc quyền (SYSTEM), tiến trình lõi cấm kill, chuẩn hóa đường dẫn (không phân biệt hoa thường) |
+| `SignatureInfo` 5 trạng thái, `IsOsVendorSigner` | Authenticode/WinVerifyTrust, CryptCATAdmin; "OS vendor" = Microsoft |
+| Catalog: `packageIds{manager→id}`, `ResolveVerifiedPackageId(manager, version)` | Kênh vá `"winget"` + kiểm định dạng ID winget, WUA |
+| `IPrivilegedActionService` (kill, dừng/tắt/khôi phục service, áp dụng/hoàn tác hardening theo **mã chuỗi do nền tảng cấp**, đóng TCP, cài bản cập nhật OS) | UAC elevator + hợp đồng JSON với **enum allowlist cố định** (`ElevatedActionKind`, `HardeningCode`) |
+| `HardeningCheckResult` (mã chuỗi, trạng thái, bằng chứng) | Các kiểm tra Defender/Firewall/UAC/SMBv1/RDP/BitLocker/Secure Boot |
+| Đối chiếu CVE/NVD/KEV, điểm bảo mật, mask secret, whitelist | — |
+
+Cơ chế bảo vệ: Core/Data build với TFM `net10.0` + CA1416 là lỗi build; `PlatformNeutralityTests` soi metadata (assembly ref, type ref trong `Microsoft.Win32`/`System.Management`/`System.Windows`…, bảng ImplMap của P/Invoke, ProgID). Đã thử cài vi phạm (`Registry.GetValue` trong Core): build lỗi CA1416; khi tắt analyzer bằng pragma, test vẫn trượt và chỉ đúng tham chiếu.
 
 ## 2. Luồng xử lý (theo sơ đồ mockup)
 

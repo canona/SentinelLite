@@ -40,8 +40,10 @@ public static class ProductCatalogLoader
     // CPE 2.3 formatted string cấp ứng dụng: cpe:2.3:a:vendor:product:*:*:*:*:*:*:*:*
     private static readonly Regex CpeRegex = new(
         @"^cpe:2\.3:a:(?:[^:\\]|\\.)+:(?:[^:\\]|\\.)+:\*:\*:\*:\*:\*:\*:\*:\*$", RegexOptions.CultureInvariant);
-    // Winget ID: Publisher.Package[.Sub...], ký tự an toàn – không khoảng trắng, không ký tự shell.
-    private static readonly Regex WingetIdRegex = new(@"^[A-Za-z0-9][A-Za-z0-9\-_+]*(\.[A-Za-z0-9\-_+]+)+$", RegexOptions.CultureInvariant);
+    // Package ID: chỉ ký tự an toàn – không khoảng trắng, không ký tự shell. Ràng buộc riêng của từng
+    // trình quản lý gói (vd winget dạng Publisher.Package) do Infrastructure của nền tảng kiểm lại trước khi chạy.
+    private static readonly Regex PackageIdRegex = new(@"^[A-Za-z0-9][A-Za-z0-9\-_+.]*[A-Za-z0-9+]$", RegexOptions.CultureInvariant);
+    private static readonly Regex ManagerRegex = new("^[a-z0-9-]+$", RegexOptions.CultureInvariant);
     private static readonly HashSet<string> VersionSchemes = new(StringComparer.Ordinal) { "dotted", "java", "office" };
     private static readonly HashSet<string> StatusValues = new(StringComparer.Ordinal) { "verified", "partial", "unverified" };
 
@@ -64,7 +66,7 @@ public static class ProductCatalogLoader
 
         var ids = new HashSet<string>(StringComparer.Ordinal);
         var patterns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var wingetIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var packageIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var p in catalog.Products)
         {
@@ -94,15 +96,17 @@ public static class ProductCatalogLoader
                 Error(id, "cpe phải có dạng cpe:2.3:a:vendor:product:*:*:*:*:*:*:*:*.");
             }
 
-            foreach (var w in EnumerateWingetIds(p))
+            foreach (var (manager, pkg) in EnumeratePackageIds(p))
             {
-                if (!WingetIdRegex.IsMatch(w)) Error(id, $"Winget ID '{w}' chứa ký tự không hợp lệ.");
-                if (!wingetIds.Add(w)) Error(id, $"Trùng Winget ID '{w}'.");
+                if (!ManagerRegex.IsMatch(manager)) Error(id, $"Tên trình quản lý gói '{manager}' không hợp lệ.");
+                if (!PackageIdRegex.IsMatch(pkg)) Error(id, $"Package ID '{pkg}' ({manager}) chứa ký tự không hợp lệ.");
+                if (!packageIds.Add(manager + "|" + pkg)) Error(id, $"Trùng Package ID '{pkg}' ({manager}).");
             }
 
-            if (p.WingetId is not null && p.WingetIdByVersionPrefix is not null)
+            if (p.PackageIds is not null && p.PackageIdsByVersionPrefix is not null &&
+                p.PackageIds.Keys.Intersect(p.PackageIdsByVersionPrefix.Keys, StringComparer.Ordinal).Any())
             {
-                Error(id, "Chỉ dùng một trong wingetId hoặc wingetIdByVersionPrefix.");
+                Error(id, "Mỗi trình quản lý gói chỉ dùng một trong packageIds hoặc packageIdsByVersionPrefix.");
             }
 
             if (p.OfficialUrl is not null &&
@@ -131,7 +135,7 @@ public static class ProductCatalogLoader
 
         if (!StatusValues.Contains(v.Status)) issues.Add(new(p.Id, $"verification.status '{v.Status}' không hợp lệ.", true));
 
-        var anyVerified = v.Cpe?.Verified == true || v.Winget?.Verified == true || v.Url?.Verified == true;
+        var anyVerified = v.Cpe?.Verified == true || v.Url?.Verified == true || (v.Packages?.Values.Any(x => x.Verified) ?? false);
         if (anyVerified && v.VerifiedDate is null)
         {
             issues.Add(new(p.Id, "Có trường đã kiểm chứng nhưng thiếu verifiedDate.", true));
@@ -139,14 +143,18 @@ public static class ProductCatalogLoader
 
         // Không được đánh dấu kiểm chứng cho trường không tồn tại.
         if (v.Cpe?.Verified == true && p.Cpe is null) issues.Add(new(p.Id, "verification.cpe=true nhưng không có cpe.", true));
-        if (v.Winget?.Verified == true && p.WingetId is null && p.WingetIdByVersionPrefix is null)
+        var managers = Managers(p).ToHashSet(StringComparer.Ordinal);
+        foreach (var (manager, fv) in v.Packages ?? new Dictionary<string, FieldVerification>())
         {
-            issues.Add(new(p.Id, "verification.winget=true nhưng không có winget ID.", true));
+            if (fv.Verified && !managers.Contains(manager))
+            {
+                issues.Add(new(p.Id, $"verification.packages.{manager}=true nhưng không có Package ID cho '{manager}'.", true));
+            }
         }
 
         if (v.Url?.Verified == true && p.OfficialUrl is null) issues.Add(new(p.Id, "verification.url=true nhưng không có officialUrl.", true));
 
-        foreach (var f in new[] { v.Cpe, v.Winget, v.Url })
+        foreach (var f in new[] { v.Cpe, v.Url }.Concat(v.Packages?.Values ?? []))
         {
             if (f is { Verified: true } && string.IsNullOrWhiteSpace(f.Source))
             {
@@ -167,20 +175,38 @@ public static class ProductCatalogLoader
         ArgumentNullException.ThrowIfNull(p);
         var present = new List<bool>();
         if (p.Cpe is not null) present.Add(p.Verification?.Cpe?.Verified == true);
-        if (p.WingetId is not null || p.WingetIdByVersionPrefix is not null) present.Add(p.Verification?.Winget?.Verified == true);
+        foreach (var manager in Managers(p))
+        {
+            present.Add(p.Verification?.Packages is { } pk && pk.TryGetValue(manager, out var fv) && fv.Verified);
+        }
+
         if (p.OfficialUrl is not null) present.Add(p.Verification?.Url?.Verified == true);
         if (present.Count == 0 || present.All(x => !x)) return "unverified";
         return present.All(x => x) ? "verified" : "partial";
     }
 
-    public static IEnumerable<string> EnumerateWingetIds(CatalogProduct p)
+    /// <summary>Mọi (trình quản lý gói, Package ID) khai báo trong sản phẩm.</summary>
+    public static IEnumerable<(string Manager, string Id)> EnumeratePackageIds(CatalogProduct p)
     {
         ArgumentNullException.ThrowIfNull(p);
-        if (p.WingetId is not null) yield return p.WingetId;
-        if (p.WingetIdByVersionPrefix is not null)
+        foreach (var (m, id) in p.PackageIds ?? new Dictionary<string, string>())
         {
-            foreach (var w in p.WingetIdByVersionPrefix.Values) yield return w;
+            yield return (m, id);
         }
+
+        foreach (var (m, map) in p.PackageIdsByVersionPrefix ?? new Dictionary<string, IReadOnlyDictionary<string, string>>())
+        {
+            foreach (var id in map.Values)
+            {
+                yield return (m, id);
+            }
+        }
+    }
+
+    public static IEnumerable<string> Managers(CatalogProduct p)
+    {
+        ArgumentNullException.ThrowIfNull(p);
+        return (p.PackageIds?.Keys ?? []).Concat(p.PackageIdsByVersionPrefix?.Keys ?? []).Distinct(StringComparer.Ordinal);
     }
 
     private static bool TryCompile(string pattern)

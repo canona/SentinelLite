@@ -53,7 +53,8 @@ foreach (var p in catalog.Products)
 {
     Console.WriteLine($"== {p.Id}");
     var v = p.Verification;
-    FieldVerification? cpeV = v.Cpe, wingetV = v.Winget, urlV = v.Url;
+    FieldVerification? cpeV = v.Cpe, urlV = v.Url;
+    FieldVerification? wingetV = v.Packages is { } pk0 && pk0.TryGetValue("winget", out var w0) ? w0 : null;
 
     if (!skipCpe && p.Cpe is not null)
     {
@@ -63,7 +64,7 @@ foreach (var p in catalog.Products)
 
     if (!skipWinget)
     {
-        var ids = ProductCatalogLoader.EnumerateWingetIds(p).ToList();
+        var ids = ProductCatalogLoader.EnumeratePackageIds(p).Where(x => x.Manager == "winget").Select(x => x.Id).ToList();
         if (ids.Count > 0)
         {
             var results = new List<(string Id, bool Ok, string Detail)>();
@@ -96,7 +97,8 @@ foreach (var p in catalog.Products)
             Status = "unverified",
             VerifiedDate = today,
             Cpe = cpeV,
-            Winget = wingetV,
+            // Máy build Windows chỉ kiểm chứng được winget; trình quản lý gói khác giữ nguyên kết quả cũ.
+            Packages = MergePackages(v.Packages, wingetV),
             Url = urlV,
         },
     };
@@ -147,9 +149,20 @@ return 0;
 static string Cell(string? value, FieldVerification? v) =>
     value is null ? "—" : $"{(v?.Verified == true ? "✅" : "❌")} `{value}`";
 
+static IReadOnlyDictionary<string, FieldVerification>? MergePackages(IReadOnlyDictionary<string, FieldVerification>? old, FieldVerification? winget)
+{
+    var d = old is null ? new Dictionary<string, FieldVerification>(StringComparer.Ordinal) : new Dictionary<string, FieldVerification>(old, StringComparer.Ordinal);
+    if (winget is not null)
+    {
+        d["winget"] = winget;
+    }
+
+    return d.Count == 0 ? null : d;
+}
+
 static string CellIds(CatalogProduct p, FieldVerification? v)
 {
-    var ids = ProductCatalogLoader.EnumerateWingetIds(p).ToList();
+    var ids = ProductCatalogLoader.EnumeratePackageIds(p).Where(x => x.Manager == "winget").Select(x => x.Id).ToList();
     return ids.Count == 0 ? "—" : $"{(v?.Verified == true ? "✅" : "❌")} `{string.Join("`, `", ids)}`";
 }
 

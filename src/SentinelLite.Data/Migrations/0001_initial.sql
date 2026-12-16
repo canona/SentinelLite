@@ -9,7 +9,7 @@ CREATE TABLE FileSignatureCache (
     Sha256            TEXT    NOT NULL,
     Status            INTEGER NOT NULL,          -- SignatureStatus
     SignerSubject     TEXT,
-    IsMicrosoftSigner INTEGER NOT NULL DEFAULT 0,
+    IsOsVendorSigner  INTEGER NOT NULL DEFAULT 0,
     Detail            TEXT,
     CheckedUtc        TEXT    NOT NULL,
     UNIQUE (NormalizedPath, FileSize, LastWriteUtc, Sha256)
@@ -38,9 +38,10 @@ CREATE TABLE Findings (
     Kind               INTEGER NOT NULL,         -- AutorunKind
     Name               TEXT    NOT NULL,
     DisplayName        TEXT,
+    Mechanism          TEXT,
     ExecutablePath     TEXT,
     CommandLineMasked  TEXT,                     -- đã mask secret
-    ServiceDll         TEXT,
+    HostedModulePath   TEXT,
     RunAs              TEXT,
     ProcessId          INTEGER,
     Location           TEXT,
@@ -75,7 +76,7 @@ CREATE TABLE SoftwareInventory (
     DisplayVersion    TEXT,
     InstallDate       TEXT,
     InstallLocation   TEXT,
-    RegistrySource    TEXT    NOT NULL,
+    Source            TEXT    NOT NULL,
     IsSystemComponent INTEGER NOT NULL DEFAULT 0,
     CatalogProductId  TEXT,
     MatchConfidence   INTEGER NOT NULL DEFAULT 0 -- MatchConfidence
@@ -175,7 +176,7 @@ CREATE TABLE PatchHistory (
     Id              INTEGER PRIMARY KEY,
     StartedUtc      TEXT    NOT NULL,
     CompletedUtc    TEXT,
-    Channel         TEXT    NOT NULL,            -- winget | wua
+    Channel         TEXT    NOT NULL,            -- kênh vá do nền tảng định nghĩa (Windows: winget | wua)
     ProductId       TEXT,
     PackageOrKb     TEXT    NOT NULL,
     FromVersion     TEXT,
@@ -190,7 +191,7 @@ CREATE TABLE PatchHistory (
 CREATE TABLE BackupHistory (
     Id             INTEGER PRIMARY KEY,
     CreatedUtc     TEXT NOT NULL,
-    Code           TEXT NOT NULL,                -- HardeningCode / ServiceStartType...
+    Code           TEXT NOT NULL,                -- mã hardening / start type service... (do nền tảng định nghĩa)
     Target         TEXT,
     BackupPath     TEXT NOT NULL,
     StateJson      TEXT NOT NULL,

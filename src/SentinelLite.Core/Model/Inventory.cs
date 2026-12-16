@@ -1,13 +1,15 @@
 namespace SentinelLite.Core.Model;
 
-/// <summary>Một phần mềm đã cài đọc từ khóa Uninstall.</summary>
+/// <summary>Một phần mềm đã cài (Windows: khóa Uninstall; nền tảng khác: trình quản lý gói).</summary>
+/// <param name="Source">Nguồn đọc (vd "HKLM 64-bit"), để hiển thị và khử trùng lặp.</param>
+/// <param name="IsSystemComponent">Thành phần hệ thống/bản cập nhật, ẩn mặc định.</param>
 public sealed record InstalledSoftware(
     string DisplayName,
     string? Publisher,
     string? DisplayVersion,
     DateOnly? InstallDate,
     string? InstallLocation,
-    string RegistrySource,
+    string Source,
     bool IsSystemComponent);
 
 /// <summary>Một mục kiểm tra cấu hình bảo mật.</summary>

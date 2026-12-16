@@ -17,11 +17,19 @@ Kiến trúc: [docs/architecture.md](docs/architecture.md).
 - `Nullable` bật, **warnings as errors**, analyzers `latest-recommended`.
 
 ## Phân tầng (không được phá)
+
+**Ràng buộc đa nền tảng (người dùng chốt 2026-12-16):** `SentinelLite.Core` và `SentinelLite.Data` **không được tham chiếu API riêng của Windows**
+(registry, P/Invoke, COM/ProgID, WMI, `Microsoft.Win32.*`, `System.Management`, WPF…) và không mang khái niệm riêng Windows trong model/hợp đồng
+(winget, UAC, SMBv1, catalog .cat…). Mọi thứ riêng hệ điều hành đi qua **interface trong Core**, hiện thực ở `SentinelLite.Infrastructure.Windows`,
+để v2 thêm `SentinelLite.Infrastructure.Linux` mà **không sửa Core**. Được bảo vệ bởi: TFM `net10.0` (không `-windows`) + analyzer CA1416 (lỗi build)
++ `tests/.../Architecture/PlatformNeutralityTests.cs` (soi metadata: assembly ref, type ref, ImplMap P/Invoke, ProgID).
+Dữ liệu catalog dùng `packageIds` theo trình quản lý gói (`"winget"`, sau này `"apt"`), Core không biết tên trình quản lý nào.
+
 | Project | Vai trò | Được phụ thuộc |
 |---|---|---|
-| `SentinelLite.Core` (net10.0) | model, risk engine, catalog, version comparer, interface provider | không WPF, không registry, không P/Invoke |
-| `SentinelLite.Infrastructure.Windows` | Win32 P/Invoke, registry, Task Scheduler COM, WUA, IP Helper, winget | Core |
-| `SentinelLite.Data` (net10.0) | SQLite: migration, repository | Core |
+| `SentinelLite.Core` (net10.0) | model, risk engine, catalog, version comparer, interface provider/nền tảng | không gì riêng hệ điều hành |
+| `SentinelLite.Infrastructure.Windows` | Win32 P/Invoke, registry, Task Scheduler COM, WUA, IP Helper, winget, UAC elevator + hợp đồng elevated-action, luật rủi ro riêng Windows | Core |
+| `SentinelLite.Data` (net10.0) | SQLite: migration, repository | Core – không gì riêng hệ điều hành |
 | `SentinelLite.App` (WPF) | UI MVVM, DI, nhánh `--elevated-action` | tất cả |
 | `SentinelLite.Tests` | xUnit, fake provider | tất cả |
 
@@ -29,7 +37,7 @@ Kiến trúc: [docs/architecture.md](docs/architecture.md).
 1. App chạy `asInvoker`. Đọc thiếu quyền → "Không đủ quyền đọc", không phải rủi ro.
 2. Nâng quyền chỉ qua `SentinelLite.App.exe --elevated-action <file.json>` (Verb=runas). Nhánh này rẽ trong `Program.Main` **trước** WPF/DI/mutex.
 3. Elevator coi file lệnh là KHÔNG tin cậy: allowlist `ElevatedActionKind` cố định, schema chặt (trường lạ → từ chối), nonce dùng một lần + hạn 2 phút + xóa ngay sau khi đọc, kiểm chứng lại đối tượng (PID + start time + path), chặn tiến trình lõi (lsass, csrss, smss, wininit…), tự hiện hộp thoại xác nhận cuối, file kết quả tên ngẫu nhiên kèm nonce, **không ghi SQLite**.
-4. Lệnh ngoài: `ProcessStartInfo.ArgumentList`, không nối chuỗi shell. Winget ID chỉ lấy từ catalog đã kiểm chứng, không từ feed/registry. Winget chạy quyền user, không qua elevator.
+4. Lệnh ngoài: `ProcessStartInfo.ArgumentList`, không nối chuỗi shell. Package ID chỉ lấy từ catalog đã kiểm chứng (`ResolveVerifiedPackageId("winget", …)`), không từ feed/registry. Winget chạy quyền user, không qua elevator.
 5. Feed: chỉ HTTPS, giới hạn dung lượng, timeout, kiểm Content-Type; XML tắt DTD/XXE; dữ liệu feed không bao giờ được thực thi.
 6. Mask password/token/secret/key trong command-line ở UI, log, DB, báo cáo. NVD API key lưu Windows Credential Manager, không log.
 7. Mọi hành động thay đổi hệ thống: xác nhận + audit log (không secret). Hardening: backup trước, idempotent, rule firewall tiền tố `SentinelLite-`, hoàn tác + kiểm chứng lại; không sửa mục do Group Policy quản lý.

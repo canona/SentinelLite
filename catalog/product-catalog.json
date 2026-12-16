@@ -9,8 +9,10 @@
       "displayNamePattern": "^Google Chrome$",
       "publisherPattern": "Google",
       "cpe": "cpe:2.3:a:google:chrome:*:*:*:*:*:*:*:*",
-      "wingetId": "Google.Chrome",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "Google.Chrome"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://www.google.com/chrome/",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
@@ -22,15 +24,17 @@
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=9831 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=50); NVD CVE API virtualMatchString \u2192 totalResults=8236"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=9831 (không-deprecated trong trang đầu=50); NVD CVE API virtualMatchString → totalResults=8236"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id Google.Chrome --exact \u2192 exit 0 (Found Google Chrome [Google.Chrome])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id Google.Chrome --exact → exit 0 (Found Google Chrome [Google.Chrome])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200"
+          "source": "HTTPS GET → HTTP 200"
         }
       }
     },
@@ -40,28 +44,32 @@
       "displayNamePattern": "^Microsoft Edge$",
       "publisherPattern": "Microsoft",
       "cpe": "cpe:2.3:a:microsoft:edge_chromium:*:*:*:*:*:*:*:*",
-      "wingetId": "Microsoft.Edge",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "Microsoft.Edge"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://www.microsoft.com/edge",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
       "osvEcosystem": null,
       "osvPackage": null,
-      "notes": "Edge t\u1EF1 c\u1EADp nh\u1EADt qua Microsoft Edge Update; winget c\u00F3 th\u1EC3 b\u00E1o \u0111\u00E3 m\u1EDBi nh\u1EA5t.",
+      "notes": "Edge tự cập nhật qua Microsoft Edge Update; winget có thể báo đã mới nhất.",
       "verification": {
         "status": "verified",
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=596 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=50); NVD CVE API virtualMatchString \u2192 totalResults=330"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=596 (không-deprecated trong trang đầu=50); NVD CVE API virtualMatchString → totalResults=330"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id Microsoft.Edge --exact \u2192 exit 0 (Found Microsoft Edge [Microsoft.Edge])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id Microsoft.Edge --exact → exit 0 (Found Microsoft Edge [Microsoft.Edge])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200 (\u0111\u00EDch explore.microsoft.com)"
+          "source": "HTTPS GET → HTTP 200 (đích explore.microsoft.com)"
         }
       }
     },
@@ -71,8 +79,10 @@
       "displayNamePattern": "^Mozilla Firefox(?! ESR)\\b",
       "publisherPattern": "Mozilla",
       "cpe": "cpe:2.3:a:mozilla:firefox:*:*:*:*:*:*:*:*",
-      "wingetId": "Mozilla.Firefox",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "Mozilla.Firefox"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://www.mozilla.org/firefox/",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
@@ -84,15 +94,17 @@
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=1231 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=48); NVD CVE API virtualMatchString \u2192 totalResults=3494"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=1231 (không-deprecated trong trang đầu=48); NVD CVE API virtualMatchString → totalResults=3494"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id Mozilla.Firefox --exact \u2192 exit 0 (Found Mozilla Firefox (en-US) [Mozilla.Firefox])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id Mozilla.Firefox --exact → exit 0 (Found Mozilla Firefox (en-US) [Mozilla.Firefox])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200 (\u0111\u00EDch www.firefox.com)"
+          "source": "HTTPS GET → HTTP 200 (đích www.firefox.com)"
         }
       }
     },
@@ -102,28 +114,32 @@
       "displayNamePattern": "^Mozilla Firefox ESR\\b",
       "publisherPattern": "Mozilla",
       "cpe": "cpe:2.3:a:mozilla:firefox_esr:*:*:*:*:*:*:*:*",
-      "wingetId": "Mozilla.Firefox.ESR",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "Mozilla.Firefox.ESR"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://www.mozilla.org/firefox/enterprise/",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
       "osvEcosystem": null,
       "osvPackage": null,
-      "notes": "M\u1EE5c t\u1EEB \u0111i\u1EC3n NVD firefox_esr c\u0169 \u0111\u00E3 deprecated nh\u01B0ng CVE m\u1EDBi v\u1EABn tham chi\u1EBFu firefox_esr (virtualMatchString: 489 CVE, 2026-12-16).",
+      "notes": "Mục từ điển NVD firefox_esr cũ đã deprecated nhưng CVE mới vẫn tham chiếu firefox_esr (virtualMatchString: 489 CVE, 2026-12-16).",
       "verification": {
         "status": "verified",
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=203 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=0); NVD CVE API virtualMatchString \u2192 totalResults=489"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=203 (không-deprecated trong trang đầu=0); NVD CVE API virtualMatchString → totalResults=489"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id Mozilla.Firefox.ESR --exact \u2192 exit 0 (Found Mozilla Firefox ESR (en-US) [Mozilla.Firefox.ESR])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id Mozilla.Firefox.ESR --exact → exit 0 (Found Mozilla Firefox ESR (en-US) [Mozilla.Firefox.ESR])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200 (\u0111\u00EDch www.firefox.com)"
+          "source": "HTTPS GET → HTTP 200 (đích www.firefox.com)"
         }
       }
     },
@@ -133,8 +149,10 @@
       "displayNamePattern": "^7-Zip\\b",
       "publisherPattern": "Igor Pavlov",
       "cpe": "cpe:2.3:a:7-zip:7-zip:*:*:*:*:*:*:*:*",
-      "wingetId": "7zip.7zip",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "7zip.7zip"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://www.7-zip.org/",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
@@ -146,15 +164,17 @@
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=207 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=50); NVD CVE API virtualMatchString \u2192 totalResults=32"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=207 (không-deprecated trong trang đầu=50); NVD CVE API virtualMatchString → totalResults=32"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id 7zip.7zip --exact \u2192 exit 0 (Found 7-Zip [7zip.7zip])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id 7zip.7zip --exact → exit 0 (Found 7-Zip [7zip.7zip])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200"
+          "source": "HTTPS GET → HTTP 200"
         }
       }
     },
@@ -164,8 +184,10 @@
       "displayNamePattern": "^WinRAR\\b",
       "publisherPattern": "win\\.rar|RARLAB|Alexander Roshal",
       "cpe": "cpe:2.3:a:rarlab:winrar:*:*:*:*:*:*:*:*",
-      "wingetId": "RARLab.WinRAR",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "RARLab.WinRAR"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://www.win-rar.com/download.html",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
@@ -177,15 +199,17 @@
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=50 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=50); NVD CVE API virtualMatchString \u2192 totalResults=28"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=50 (không-deprecated trong trang đầu=50); NVD CVE API virtualMatchString → totalResults=28"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id RARLab.WinRAR --exact \u2192 exit 0 (Found WinRAR [RARLab.WinRAR])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id RARLab.WinRAR --exact → exit 0 (Found WinRAR [RARLab.WinRAR])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200"
+          "source": "HTTPS GET → HTTP 200"
         }
       }
     },
@@ -195,8 +219,10 @@
       "displayNamePattern": "^VLC media player\\b",
       "publisherPattern": "VideoLAN",
       "cpe": "cpe:2.3:a:videolan:vlc_media_player:*:*:*:*:*:*:*:*",
-      "wingetId": "VideoLAN.VLC",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "VideoLAN.VLC"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://www.videolan.org/vlc/",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
@@ -208,15 +234,17 @@
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=158 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=50); NVD CVE API virtualMatchString \u2192 totalResults=113"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=158 (không-deprecated trong trang đầu=50); NVD CVE API virtualMatchString → totalResults=113"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id VideoLAN.VLC --exact \u2192 exit 0 (Found VLC media player [VideoLAN.VLC])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id VideoLAN.VLC --exact → exit 0 (Found VLC media player [VideoLAN.VLC])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200"
+          "source": "HTTPS GET → HTTP 200"
         }
       }
     },
@@ -226,28 +254,32 @@
       "displayNamePattern": "^Zoom( Workplace)?(\\s*\\((64|32)-bit\\))?$",
       "publisherPattern": "Zoom",
       "cpe": "cpe:2.3:a:zoom:meetings:*:*:*:*:*:*:*:*",
-      "wingetId": "Zoom.Zoom",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "Zoom.Zoom"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://zoom.us/download",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
       "osvEcosystem": null,
       "osvPackage": null,
-      "notes": "NVD d\u00F9ng nhi\u1EC1u CPE cho Zoom (meetings, zoom, workplace_desktop); CPE ch\u00EDnh c\u1EA7n ki\u1EC3m ch\u1EE9ng.",
+      "notes": "NVD dùng nhiều CPE cho Zoom (meetings, zoom, workplace_desktop); CPE chính cần kiểm chứng.",
       "verification": {
         "status": "verified",
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=121 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=50); NVD CVE API virtualMatchString \u2192 totalResults=37"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=121 (không-deprecated trong trang đầu=50); NVD CVE API virtualMatchString → totalResults=37"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id Zoom.Zoom --exact \u2192 exit 0 (Found Zoom Workplace [Zoom.Zoom])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id Zoom.Zoom --exact → exit 0 (Found Zoom Workplace [Zoom.Zoom])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200"
+          "source": "HTTPS GET → HTTP 200"
         }
       }
     },
@@ -257,28 +289,32 @@
       "displayNamePattern": "^Microsoft Teams( classic)?$",
       "publisherPattern": "Microsoft",
       "cpe": "cpe:2.3:a:microsoft:teams:*:*:*:*:*:*:*:*",
-      "wingetId": "Microsoft.Teams.Classic",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "Microsoft.Teams.Classic"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://www.microsoft.com/microsoft-teams/download-app",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
       "osvEcosystem": null,
       "osvPackage": null,
-      "notes": "Teams m\u1EDBi l\u00E0 g\u00F3i MSIX, kh\u00F4ng xu\u1EA5t hi\u1EC7n trong kh\u00F3a Uninstall n\u00EAn v1 kh\u00F4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c.",
+      "notes": "Teams mới là gói MSIX, không xuất hiện trong khóa Uninstall nên v1 không đọc được.",
       "verification": {
         "status": "verified",
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=165 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=50); NVD CVE API virtualMatchString \u2192 totalResults=34"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=165 (không-deprecated trong trang đầu=50); NVD CVE API virtualMatchString → totalResults=34"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id Microsoft.Teams.Classic --exact \u2192 exit 0 (Found Microsoft Teams classic [Microsoft.Teams.Classic])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id Microsoft.Teams.Classic --exact → exit 0 (Found Microsoft Teams classic [Microsoft.Teams.Classic])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200 (\u0111\u00EDch www.microsoft.com)"
+          "source": "HTTPS GET → HTTP 200 (đích www.microsoft.com)"
         }
       }
     },
@@ -288,25 +324,25 @@
       "displayNamePattern": "^(Microsoft 365|Microsoft Office)\\b",
       "publisherPattern": "Microsoft",
       "cpe": "cpe:2.3:a:microsoft:365_apps:*:*:*:*:*:*:*:*",
-      "wingetId": null,
-      "wingetIdByVersionPrefix": null,
+      "packageIds": null,
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://www.office.com/",
       "versionScheme": "office",
       "versionMatchingSupported": false,
       "osvEcosystem": null,
       "osvPackage": null,
-      "notes": "NVD kh\u00F4ng ghi d\u1EA3i build Office theo k\u00EAnh c\u1EADp nh\u1EADt \u2192 ch\u1EC9 Probable, c\u1EADp nh\u1EADt qua Office Click-to-Run/Windows Update.",
+      "notes": "NVD không ghi dải build Office theo kênh cập nhật → chỉ Probable, cập nhật qua Office Click-to-Run/Windows Update.",
       "verification": {
         "status": "verified",
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=5 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=5); NVD CVE API virtualMatchString \u2192 totalResults=1215"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=5 (không-deprecated trong trang đầu=5); NVD CVE API virtualMatchString → totalResults=1215"
         },
-        "winget": null,
+        "packages": null,
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200 (\u0111\u00EDch m365.cloud.microsoft)"
+          "source": "HTTPS GET → HTTP 200 (đích m365.cloud.microsoft)"
         }
       }
     },
@@ -316,8 +352,10 @@
       "displayNamePattern": "^Adobe Acrobat Reader\\b",
       "publisherPattern": "Adobe",
       "cpe": "cpe:2.3:a:adobe:acrobat_reader_dc:*:*:*:*:*:*:*:*",
-      "wingetId": "Adobe.Acrobat.Reader.64-bit",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "Adobe.Acrobat.Reader.64-bit"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://get.adobe.com/reader/",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
@@ -329,15 +367,17 @@
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=246 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=48); NVD CVE API virtualMatchString \u2192 totalResults=1832"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=246 (không-deprecated trong trang đầu=48); NVD CVE API virtualMatchString → totalResults=1832"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id Adobe.Acrobat.Reader.64-bit --exact \u2192 exit 0 (Found Adobe Acrobat Reader (64-bit) [Adobe.Acrobat.Reader.64-bit])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id Adobe.Acrobat.Reader.64-bit --exact → exit 0 (Found Adobe Acrobat Reader (64-bit) [Adobe.Acrobat.Reader.64-bit])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200"
+          "source": "HTTPS GET → HTTP 200"
         }
       }
     },
@@ -347,72 +387,78 @@
       "displayNamePattern": "^Adobe Acrobat(?! Reader)\\b",
       "publisherPattern": "Adobe",
       "cpe": "cpe:2.3:a:adobe:acrobat_dc:*:*:*:*:*:*:*:*",
-      "wingetId": null,
-      "wingetIdByVersionPrefix": null,
+      "packageIds": null,
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://www.adobe.com/acrobat.html",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
       "osvEcosystem": null,
       "osvPackage": null,
-      "notes": "B\u1EA3n 64-bit h\u1EE3p nh\u1EA5t hi\u1EC3n th\u1ECB \u0027Adobe Acrobat (64-bit)\u0027 c\u1EA3 khi ch\u1EC9 d\u00F9ng Reader.",
+      "notes": "Bản 64-bit hợp nhất hiển thị 'Adobe Acrobat (64-bit)' cả khi chỉ dùng Reader.",
       "verification": {
         "status": "partial",
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=255 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=48); NVD CVE API virtualMatchString \u2192 totalResults=1832"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=255 (không-deprecated trong trang đầu=48); NVD CVE API virtualMatchString → totalResults=1832"
         },
-        "winget": null,
+        "packages": null,
         "url": {
           "verified": false,
-          "source": "HTTPS GET \u2192 HTTP 403"
+          "source": "HTTPS GET → HTTP 403"
         }
       }
     },
     {
       "id": "oracle-java",
       "name": "Java (Oracle JRE)",
-      "displayNamePattern": "^Java \\d\u002B Update \\d\u002B",
+      "displayNamePattern": "^Java \\d+ Update \\d+",
       "publisherPattern": "Oracle",
       "cpe": "cpe:2.3:a:oracle:jre:*:*:*:*:*:*:*:*",
-      "wingetId": "Oracle.JavaRuntimeEnvironment",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "Oracle.JavaRuntimeEnvironment"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://www.java.com/download/",
       "versionScheme": "java",
       "versionMatchingSupported": true,
       "osvEcosystem": null,
       "osvPackage": null,
-      "notes": "DisplayVersion d\u1EA1ng 8.0.4210.x; NVD d\u00F9ng 1.8.0 \u002B update_421 \u2192 versionScheme java.",
+      "notes": "DisplayVersion dạng 8.0.4210.x; NVD dùng 1.8.0 + update_421 → versionScheme java.",
       "verification": {
         "status": "verified",
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=574 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=17); NVD CVE API virtualMatchString \u2192 totalResults=856"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=574 (không-deprecated trong trang đầu=17); NVD CVE API virtualMatchString → totalResults=856"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id Oracle.JavaRuntimeEnvironment --exact \u2192 exit 0 (Found Java 8 [Oracle.JavaRuntimeEnvironment])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id Oracle.JavaRuntimeEnvironment --exact → exit 0 (Found Java 8 [Oracle.JavaRuntimeEnvironment])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200 (\u0111\u00EDch www.java.com)"
+          "source": "HTTPS GET → HTTP 200 (đích www.java.com)"
         }
       }
     },
     {
       "id": "python",
       "name": "Python",
-      "displayNamePattern": "^Python 3\\.\\d\u002B\\.\\d\u002B \\((64|32)-bit\\)$",
+      "displayNamePattern": "^Python 3\\.\\d+\\.\\d+ \\((64|32)-bit\\)$",
       "publisherPattern": "Python Software Foundation",
       "cpe": "cpe:2.3:a:python:python:*:*:*:*:*:*:*:*",
-      "wingetId": null,
-      "wingetIdByVersionPrefix": {
-        "3.10": "Python.Python.3.10",
-        "3.11": "Python.Python.3.11",
-        "3.12": "Python.Python.3.12",
-        "3.13": "Python.Python.3.13",
-        "3.14": "Python.Python.3.14"
+      "packageIds": null,
+      "packageIdsByVersionPrefix": {
+        "winget": {
+          "3.10": "Python.Python.3.10",
+          "3.11": "Python.Python.3.11",
+          "3.12": "Python.Python.3.12",
+          "3.13": "Python.Python.3.13",
+          "3.14": "Python.Python.3.14"
+        }
       },
       "officialUrl": "https://www.python.org/downloads/windows/",
       "versionScheme": "dotted",
@@ -425,15 +471,17 @@
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=670 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=40); NVD CVE API virtualMatchString \u2192 totalResults=148"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=670 (không-deprecated trong trang đầu=40); NVD CVE API virtualMatchString → totalResults=148"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id Python.Python.3.10 --exact \u2192 exit 0 (Found Python 3.10 [Python.Python.3.10]); winget show --id Python.Python.3.11 --exact \u2192 exit 0 (Found Python 3.11 [Python.Python.3.11]); winget show --id Python.Python.3.12 --exact \u2192 exit 0 (Found Python 3.12 [Python.Python.3.12]); winget show --id Python.Python.3.13 --exact \u2192 exit 0 (Found Python 3.13 [Python.Python.3.13]); winget show --id Python.Python.3.14 --exact \u2192 exit 0 (Found Python 3.14 [Python.Python.3.14])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id Python.Python.3.10 --exact → exit 0 (Found Python 3.10 [Python.Python.3.10]); winget show --id Python.Python.3.11 --exact → exit 0 (Found Python 3.11 [Python.Python.3.11]); winget show --id Python.Python.3.12 --exact → exit 0 (Found Python 3.12 [Python.Python.3.12]); winget show --id Python.Python.3.13 --exact → exit 0 (Found Python 3.13 [Python.Python.3.13]); winget show --id Python.Python.3.14 --exact → exit 0 (Found Python 3.14 [Python.Python.3.14])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200"
+          "source": "HTTPS GET → HTTP 200"
         }
       }
     },
@@ -443,39 +491,45 @@
       "displayNamePattern": "^Node\\.js$",
       "publisherPattern": "Node\\.js Foundation|OpenJS",
       "cpe": "cpe:2.3:a:nodejs:node.js:*:*:*:*:*:*:*:*",
-      "wingetId": "OpenJS.NodeJS.LTS",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "OpenJS.NodeJS.LTS"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://nodejs.org/en/download",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
       "osvEcosystem": null,
       "osvPackage": null,
-      "notes": "N\u1EBFu m\u00E1y c\u00E0i nh\u00E1nh Current (OpenJS.NodeJS), winget c\u00F3 th\u1EC3 kh\u00F4ng gh\u00E9p \u0111\u00FAng g\u00F3i LTS. M\u1EE5c t\u1EEB \u0111i\u1EC3n c\u0169 deprecated, thay b\u1EB1ng c\u00F9ng t\u00EAn node.js (update \u0027-\u0027).",
+      "notes": "Nếu máy cài nhánh Current (OpenJS.NodeJS), winget có thể không ghép đúng gói LTS. Mục từ điển cũ deprecated, thay bằng cùng tên node.js (update '-').",
       "verification": {
         "status": "verified",
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=1714 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=0); NVD CVE API virtualMatchString \u2192 totalResults=189"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=1714 (không-deprecated trong trang đầu=0); NVD CVE API virtualMatchString → totalResults=189"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id OpenJS.NodeJS.LTS --exact \u2192 exit 0 (Found Node.js (LTS) [OpenJS.NodeJS.LTS])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id OpenJS.NodeJS.LTS --exact → exit 0 (Found Node.js (LTS) [OpenJS.NodeJS.LTS])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200"
+          "source": "HTTPS GET → HTTP 200"
         }
       }
     },
     {
       "id": "git",
       "name": "Git for Windows",
-      "displayNamePattern": "^Git( version [\\d.]\u002B)?$",
+      "displayNamePattern": "^Git( version [\\d.]+)?$",
       "publisherPattern": "The Git Development Community",
       "cpe": "cpe:2.3:a:git-scm:git:*:*:*:*:*:*:*:*",
-      "wingetId": "Git.Git",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "Git.Git"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://git-scm.com/download/win",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
@@ -487,15 +541,17 @@
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=1036 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=50); NVD CVE API virtualMatchString \u2192 totalResults=41"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=1036 (không-deprecated trong trang đầu=50); NVD CVE API virtualMatchString → totalResults=41"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id Git.Git --exact \u2192 exit 0 (Found Git [Git.Git])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id Git.Git --exact → exit 0 (Found Git [Git.Git])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200"
+          "source": "HTTPS GET → HTTP 200"
         }
       }
     },
@@ -505,39 +561,45 @@
       "displayNamePattern": "^Microsoft Visual Studio Code( \\(User\\))?$",
       "publisherPattern": "Microsoft",
       "cpe": "cpe:2.3:a:microsoft:visual_studio_code:*:*:*:*:*:*:*:*",
-      "wingetId": "Microsoft.VisualStudioCode",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "Microsoft.VisualStudioCode"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://code.visualstudio.com/Download",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
       "osvEcosystem": null,
       "osvPackage": null,
-      "notes": "B\u1EA3n User v\u00E0 System l\u00E0 hai g\u00F3i winget kh\u00E1c nhau; ID m\u1EB7c \u0111\u1ECBnh l\u00E0 b\u1EA3n User.",
+      "notes": "Bản User và System là hai gói winget khác nhau; ID mặc định là bản User.",
       "verification": {
         "status": "verified",
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=875 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=50); NVD CVE API virtualMatchString \u2192 totalResults=120"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=875 (không-deprecated trong trang đầu=50); NVD CVE API virtualMatchString → totalResults=120"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id Microsoft.VisualStudioCode --exact \u2192 exit 0 (Found Microsoft Visual Studio Code [Microsoft.VisualStudioCode])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id Microsoft.VisualStudioCode --exact → exit 0 (Found Microsoft Visual Studio Code [Microsoft.VisualStudioCode])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200"
+          "source": "HTTPS GET → HTTP 200"
         }
       }
     },
     {
       "id": "notepad-plus-plus",
-      "name": "Notepad\u002B\u002B",
-      "displayNamePattern": "^Notepad\\\u002B\\\u002B(\\s|$)",
-      "publisherPattern": "Notepad\\\u002B\\\u002B Team|Don HO",
-      "cpe": "cpe:2.3:a:notepad-plus-plus:notepad\\\u002B\\\u002B:*:*:*:*:*:*:*:*",
-      "wingetId": "Notepad\u002B\u002B.Notepad\u002B\u002B",
-      "wingetIdByVersionPrefix": null,
+      "name": "Notepad++",
+      "displayNamePattern": "^Notepad\\+\\+(\\s|$)",
+      "publisherPattern": "Notepad\\+\\+ Team|Don HO",
+      "cpe": "cpe:2.3:a:notepad-plus-plus:notepad\\+\\+:*:*:*:*:*:*:*:*",
+      "packageIds": {
+        "winget": "Notepad++.Notepad++"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://notepad-plus-plus.org/downloads/",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
@@ -549,15 +611,17 @@
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=293 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=50); NVD CVE API virtualMatchString \u2192 totalResults=21"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=293 (không-deprecated trong trang đầu=50); NVD CVE API virtualMatchString → totalResults=21"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id Notepad\u002B\u002B.Notepad\u002B\u002B --exact \u2192 exit 0 (Found Notepad\u002B\u002B [Notepad\u002B\u002B.Notepad\u002B\u002B])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id Notepad++.Notepad++ --exact → exit 0 (Found Notepad++ [Notepad++.Notepad++])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200"
+          "source": "HTTPS GET → HTTP 200"
         }
       }
     },
@@ -567,8 +631,10 @@
       "displayNamePattern": "^PuTTY release\\b",
       "publisherPattern": "Simon Tatham",
       "cpe": "cpe:2.3:a:putty:putty:*:*:*:*:*:*:*:*",
-      "wingetId": "PuTTY.PuTTY",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "PuTTY.PuTTY"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
@@ -580,15 +646,17 @@
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=43 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=43); NVD CVE API virtualMatchString \u2192 totalResults=36"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=43 (không-deprecated trong trang đầu=43); NVD CVE API virtualMatchString → totalResults=36"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id PuTTY.PuTTY --exact \u2192 exit 0 (Found PuTTY [PuTTY.PuTTY])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id PuTTY.PuTTY --exact → exit 0 (Found PuTTY [PuTTY.PuTTY])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200"
+          "source": "HTTPS GET → HTTP 200"
         }
       }
     },
@@ -598,8 +666,10 @@
       "displayNamePattern": "^WinSCP \\d",
       "publisherPattern": "Martin Prikryl",
       "cpe": "cpe:2.3:a:winscp:winscp:*:*:*:*:*:*:*:*",
-      "wingetId": "WinSCP.WinSCP",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "WinSCP.WinSCP"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://winscp.net/eng/download.php",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
@@ -611,15 +681,17 @@
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=224 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=50); NVD CVE API virtualMatchString \u2192 totalResults=17"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=224 (không-deprecated trong trang đầu=50); NVD CVE API virtualMatchString → totalResults=17"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id WinSCP.WinSCP --exact \u2192 exit 0 (Found WinSCP [WinSCP.WinSCP])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id WinSCP.WinSCP --exact → exit 0 (Found WinSCP [WinSCP.WinSCP])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200"
+          "source": "HTTPS GET → HTTP 200"
         }
       }
     },
@@ -629,25 +701,25 @@
       "displayNamePattern": "^FileZilla( Client)? \\d",
       "publisherPattern": "Tim Kosse",
       "cpe": "cpe:2.3:a:filezilla-project:filezilla_client:*:*:*:*:*:*:*:*",
-      "wingetId": null,
-      "wingetIdByVersionPrefix": null,
+      "packageIds": null,
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://filezilla-project.org/download.php?type=client",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
       "osvEcosystem": null,
       "osvPackage": null,
-      "notes": "Kh\u00F4ng c\u00F3 g\u00F3i FileZilla Client tr\u00EAn kho winget (winget search FileZilla, 2026-12-16) \u2192 ch\u1EC9 m\u1EDF trang t\u1EA3i ch\u00EDnh th\u1EE9c.",
+      "notes": "Không có gói FileZilla Client trên kho winget (winget search FileZilla, 2026-12-16) → chỉ mở trang tải chính thức.",
       "verification": {
         "status": "verified",
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=379 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=50); NVD CVE API virtualMatchString \u2192 totalResults=7"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=379 (không-deprecated trong trang đầu=50); NVD CVE API virtualMatchString → totalResults=7"
         },
-        "winget": null,
+        "packages": null,
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200"
+          "source": "HTTPS GET → HTTP 200"
         }
       }
     },
@@ -657,8 +729,10 @@
       "displayNamePattern": "^AnyDesk$",
       "publisherPattern": "AnyDesk",
       "cpe": "cpe:2.3:a:anydesk:anydesk:*:*:*:*:*:*:*:*",
-      "wingetId": "AnyDesk.AnyDesk",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "AnyDesk.AnyDesk"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://anydesk.com/download",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
@@ -670,26 +744,30 @@
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=220 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=50); NVD CVE API virtualMatchString \u2192 totalResults=19"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=220 (không-deprecated trong trang đầu=50); NVD CVE API virtualMatchString → totalResults=19"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id AnyDesk.AnyDesk --exact \u2192 exit 0 (Found AnyDesk [AnyDesk.AnyDesk])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id AnyDesk.AnyDesk --exact → exit 0 (Found AnyDesk [AnyDesk.AnyDesk])"
+          }
         },
         "url": {
           "verified": false,
-          "source": "HTTPS GET \u2192 HTTP 403"
+          "source": "HTTPS GET → HTTP 403"
         }
       }
     },
     {
       "id": "teamviewer",
       "name": "TeamViewer",
-      "displayNamePattern": "^TeamViewer( \\d\u002B)?$",
+      "displayNamePattern": "^TeamViewer( \\d+)?$",
       "publisherPattern": "TeamViewer",
       "cpe": "cpe:2.3:a:teamviewer:teamviewer:*:*:*:*:*:*:*:*",
-      "wingetId": "TeamViewer.TeamViewer",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "TeamViewer.TeamViewer"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://www.teamviewer.com/download/",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
@@ -701,15 +779,17 @@
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=67 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=50); NVD CVE API virtualMatchString \u2192 totalResults=15"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=67 (không-deprecated trong trang đầu=50); NVD CVE API virtualMatchString → totalResults=15"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id TeamViewer.TeamViewer --exact \u2192 exit 0 (Found TeamViewer [TeamViewer.TeamViewer])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id TeamViewer.TeamViewer --exact → exit 0 (Found TeamViewer [TeamViewer.TeamViewer])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200 (\u0111\u00EDch www.teamviewer.com)"
+          "source": "HTTPS GET → HTTP 200 (đích www.teamviewer.com)"
         }
       }
     },
@@ -719,25 +799,29 @@
       "displayNamePattern": "^UltraViewer\\b",
       "publisherPattern": "DucFabulous",
       "cpe": null,
-      "wingetId": "DucFabulous.UltraViewer",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "DucFabulous.UltraViewer"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://www.ultraviewer.net/vi/download.html",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
       "osvEcosystem": null,
       "osvPackage": null,
-      "notes": "NVD kh\u00F4ng c\u00F3 CPE cho UltraViewer (keywordSearch \u0027ultraviewer\u0027, 2026-12-16) \u2192 kh\u00F4ng \u0111\u1ED1i chi\u1EBFu CVE.",
+      "notes": "NVD không có CPE cho UltraViewer (keywordSearch 'ultraviewer', 2026-12-16) → không đối chiếu CVE.",
       "verification": {
         "status": "verified",
         "verifiedDate": "2026-12-16",
         "cpe": null,
-        "winget": {
-          "verified": true,
-          "source": "winget show --id DucFabulous.UltraViewer --exact \u2192 exit 0 (Found UltraViewer [DucFabulous.UltraViewer])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id DucFabulous.UltraViewer --exact → exit 0 (Found UltraViewer [DucFabulous.UltraViewer])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200"
+          "source": "HTTPS GET → HTTP 200"
         }
       }
     },
@@ -747,25 +831,29 @@
       "displayNamePattern": "^K-Lite (Mega |Full |Basic |Standard )?Codec Pack\\b",
       "publisherPattern": "KLCP",
       "cpe": null,
-      "wingetId": "CodecGuide.K-LiteCodecPack.Standard",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "CodecGuide.K-LiteCodecPack.Standard"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://codecguide.com/download_kl.htm",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
       "osvEcosystem": null,
       "osvPackage": null,
-      "notes": "Kh\u00F4ng c\u00F3 CPE ri\u00EAng trong NVD (\u1EE9ng vi\u00EAn) \u2192 kh\u00F4ng \u0111\u1ED1i chi\u1EBFu CVE.",
+      "notes": "Không có CPE riêng trong NVD (ứng viên) → không đối chiếu CVE.",
       "verification": {
         "status": "verified",
         "verifiedDate": "2026-12-16",
         "cpe": null,
-        "winget": {
-          "verified": true,
-          "source": "winget show --id CodecGuide.K-LiteCodecPack.Standard --exact \u2192 exit 0 (Found K-Lite Codec Pack Standard [CodecGuide.K-LiteCodecPack.Standard])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id CodecGuide.K-LiteCodecPack.Standard --exact → exit 0 (Found K-Lite Codec Pack Standard [CodecGuide.K-LiteCodecPack.Standard])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200"
+          "source": "HTTPS GET → HTTP 200"
         }
       }
     },
@@ -775,25 +863,29 @@
       "displayNamePattern": "^OBS Studio$",
       "publisherPattern": "OBS Project",
       "cpe": null,
-      "wingetId": "OBSProject.OBSStudio",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "OBSProject.OBSStudio"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://obsproject.com/download",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
       "osvEcosystem": null,
       "osvPackage": null,
-      "notes": "NVD kh\u00F4ng c\u00F3 CPE cho OBS Studio (keywordSearch \u0027obs studio\u0027, 2026-12-16) \u2192 kh\u00F4ng \u0111\u1ED1i chi\u1EBFu CVE.",
+      "notes": "NVD không có CPE cho OBS Studio (keywordSearch 'obs studio', 2026-12-16) → không đối chiếu CVE.",
       "verification": {
         "status": "verified",
         "verifiedDate": "2026-12-16",
         "cpe": null,
-        "winget": {
-          "verified": true,
-          "source": "winget show --id OBSProject.OBSStudio --exact \u2192 exit 0 (Found OBS Studio [OBSProject.OBSStudio])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id OBSProject.OBSStudio --exact → exit 0 (Found OBS Studio [OBSProject.OBSStudio])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200"
+          "source": "HTTPS GET → HTTP 200"
         }
       }
     },
@@ -803,8 +895,10 @@
       "displayNamePattern": "^Telegram Desktop\\b",
       "publisherPattern": "Telegram",
       "cpe": "cpe:2.3:a:telegram:telegram_desktop:*:*:*:*:*:*:*:*",
-      "wingetId": "Telegram.TelegramDesktop",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "Telegram.TelegramDesktop"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://desktop.telegram.org/",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
@@ -816,15 +910,17 @@
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=439 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=50); NVD CVE API virtualMatchString \u2192 totalResults=9"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=439 (không-deprecated trong trang đầu=50); NVD CVE API virtualMatchString → totalResults=9"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id Telegram.TelegramDesktop --exact \u2192 exit 0 (Found Telegram Desktop [Telegram.TelegramDesktop])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id Telegram.TelegramDesktop --exact → exit 0 (Found Telegram Desktop [Telegram.TelegramDesktop])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200"
+          "source": "HTTPS GET → HTTP 200"
         }
       }
     },
@@ -834,25 +930,29 @@
       "displayNamePattern": "^Zalo$",
       "publisherPattern": "VNG",
       "cpe": null,
-      "wingetId": "VNGCorp.Zalo",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "VNGCorp.Zalo"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://zalo.me/pc",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
       "osvEcosystem": null,
       "osvPackage": null,
-      "notes": "NVD kh\u00F4ng c\u00F3 CPE cho Zalo PC (keywordSearch \u0027zalo\u0027, 2026-12-16) \u2192 kh\u00F4ng \u0111\u1ED1i chi\u1EBFu CVE.",
+      "notes": "NVD không có CPE cho Zalo PC (keywordSearch 'zalo', 2026-12-16) → không đối chiếu CVE.",
       "verification": {
         "status": "verified",
         "verifiedDate": "2026-12-16",
         "cpe": null,
-        "winget": {
-          "verified": true,
-          "source": "winget show --id VNGCorp.Zalo --exact \u2192 exit 0 (Found Zalo [VNGCorp.Zalo])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id VNGCorp.Zalo --exact → exit 0 (Found Zalo [VNGCorp.Zalo])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200"
+          "source": "HTTPS GET → HTTP 200"
         }
       }
     },
@@ -862,8 +962,10 @@
       "displayNamePattern": "^Foxit (PDF )?Reader\\b",
       "publisherPattern": "Foxit",
       "cpe": "cpe:2.3:a:foxit:pdf_reader:*:*:*:*:*:*:*:*",
-      "wingetId": "Foxit.FoxitReader",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "Foxit.FoxitReader"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://www.foxit.com/pdf-reader/",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
@@ -875,15 +977,17 @@
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=54 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=50); NVD CVE API virtualMatchString \u2192 totalResults=373"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=54 (không-deprecated trong trang đầu=50); NVD CVE API virtualMatchString → totalResults=373"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id Foxit.FoxitReader --exact \u2192 exit 0 (Found Foxit PDF Reader [Foxit.FoxitReader])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id Foxit.FoxitReader --exact → exit 0 (Found Foxit PDF Reader [Foxit.FoxitReader])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200"
+          "source": "HTTPS GET → HTTP 200"
         }
       }
     },
@@ -893,8 +997,10 @@
       "displayNamePattern": "^LibreOffice \\d",
       "publisherPattern": "The Document Foundation",
       "cpe": "cpe:2.3:a:libreoffice:libreoffice:*:*:*:*:*:*:*:*",
-      "wingetId": "TheDocumentFoundation.LibreOffice",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "TheDocumentFoundation.LibreOffice"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://www.libreoffice.org/download/download-libreoffice/",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
@@ -906,15 +1012,17 @@
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=506 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=50); NVD CVE API virtualMatchString \u2192 totalResults=71"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=506 (không-deprecated trong trang đầu=50); NVD CVE API virtualMatchString → totalResults=71"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id TheDocumentFoundation.LibreOffice --exact \u2192 exit 0 (Found LibreOffice [TheDocumentFoundation.LibreOffice])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id TheDocumentFoundation.LibreOffice --exact → exit 0 (Found LibreOffice [TheDocumentFoundation.LibreOffice])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200 (\u0111\u00EDch www.libreoffice.org)"
+          "source": "HTTPS GET → HTTP 200 (đích www.libreoffice.org)"
         }
       }
     },
@@ -924,8 +1032,10 @@
       "displayNamePattern": "^OpenVPN \\d",
       "publisherPattern": "OpenVPN",
       "cpe": "cpe:2.3:a:openvpn:openvpn:*:*:*:*:*:*:*:*",
-      "wingetId": "OpenVPNTechnologies.OpenVPN",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "OpenVPNTechnologies.OpenVPN"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://openvpn.net/community-downloads/",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
@@ -937,15 +1047,17 @@
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=396 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=2); NVD CVE API virtualMatchString \u2192 totalResults=49"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=396 (không-deprecated trong trang đầu=2); NVD CVE API virtualMatchString → totalResults=49"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id OpenVPNTechnologies.OpenVPN --exact \u2192 exit 0 (Found OpenVPN [OpenVPNTechnologies.OpenVPN])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id OpenVPNTechnologies.OpenVPN --exact → exit 0 (Found OpenVPN [OpenVPNTechnologies.OpenVPN])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200 (\u0111\u00EDch openvpn.net)"
+          "source": "HTTPS GET → HTTP 200 (đích openvpn.net)"
         }
       }
     },
@@ -955,8 +1067,10 @@
       "displayNamePattern": "^Wireshark \\d",
       "publisherPattern": "Wireshark Foundation|The Wireshark developer community",
       "cpe": "cpe:2.3:a:wireshark:wireshark:*:*:*:*:*:*:*:*",
-      "wingetId": "WiresharkFoundation.Wireshark",
-      "wingetIdByVersionPrefix": null,
+      "packageIds": {
+        "winget": "WiresharkFoundation.Wireshark"
+      },
+      "packageIdsByVersionPrefix": null,
       "officialUrl": "https://www.wireshark.org/download.html",
       "versionScheme": "dotted",
       "versionMatchingSupported": true,
@@ -968,15 +1082,17 @@
         "verifiedDate": "2026-12-16",
         "cpe": {
           "verified": true,
-          "source": "NVD CPE dictionary cpeMatchString \u2192 totalResults=509 (kh\u00F4ng-deprecated trong trang \u0111\u1EA7u=50); NVD CVE API virtualMatchString \u2192 totalResults=795"
+          "source": "NVD CPE dictionary cpeMatchString → totalResults=509 (không-deprecated trong trang đầu=50); NVD CVE API virtualMatchString → totalResults=795"
         },
-        "winget": {
-          "verified": true,
-          "source": "winget show --id WiresharkFoundation.Wireshark --exact \u2192 exit 0 (Found Wireshark [WiresharkFoundation.Wireshark])"
+        "packages": {
+          "winget": {
+            "verified": true,
+            "source": "winget show --id WiresharkFoundation.Wireshark --exact → exit 0 (Found Wireshark [WiresharkFoundation.Wireshark])"
+          }
         },
         "url": {
           "verified": true,
-          "source": "HTTPS GET \u2192 HTTP 200"
+          "source": "HTTPS GET → HTTP 200"
         }
       }
     }

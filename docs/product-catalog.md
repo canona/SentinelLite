@@ -11,7 +11,7 @@ CPE, Winget ID và URL đều phải được kiểm chứng bằng công cụ, 
 | Trường chưa kiểm chứng | Hệ quả |
 |---|---|
 | `cpe` | Sản phẩm tối đa **Probable** ("Cần xác minh thủ công"), không tính điểm, không có nút Vá ngay |
-| `wingetId` | Không có nút Vá ngay |
+| `packages.<manager>` (vd `winget`) | Không có nút Vá ngay qua trình quản lý gói đó |
 | `officialUrl` | Không có nút Mở trang tải chính thức |
 
 ## Các trường
@@ -23,8 +23,8 @@ CPE, Winget ID và URL đều phải được kiểm chứng bằng công cụ, 
 | `displayNamePattern` | ✔ | Regex .NET (không phân biệt hoa thường) áp lên `DisplayName` trong khóa Uninstall. **Phải bắt đầu bằng `^`**, không trùng với mục khác. Lưu ý: `\b` sau ký tự không phải chữ (vd `+`) không khớp, nên dùng `(\s\|$)`. |
 | `publisherPattern` | | Regex áp lên `Publisher`. Có giá trị thì Publisher phải khớp mới được Confirmed. |
 | `cpe` | | CPE 2.3 cấp sản phẩm: `cpe:2.3:a:<vendor>:<product>:*:*:*:*:*:*:*:*` (escape ký tự đặc biệt, vd `notepad\+\+`). `null` nếu NVD không có CPE. |
-| `wingetId` | | Một Winget Package ID. Chỉ ký tự `[A-Za-z0-9.-_+]`. |
-| `wingetIdByVersionPrefix` | | Dùng thay `wingetId` khi ID phụ thuộc nhánh phiên bản (vd Python `"3.12": "Python.Python.3.12"`). Khớp theo đoạn trọn vẹn: `3.1` không khớp `3.12.4`. |
+| `packageIds` | | Package ID theo trình quản lý gói: `{ "winget": "Google.Chrome" }`. Chỉ ký tự `[A-Za-z0-9.-_+]`. Core không biết tên trình quản lý; bản Windows dùng khóa `"winget"`, bản Linux (v2) sẽ thêm `"apt"`/`"dnf"` mà không sửa Core. |
+| `packageIdsByVersionPrefix` | | Dùng thay `packageIds` (cho cùng trình quản lý) khi ID phụ thuộc nhánh phiên bản: `{ "winget": { "3.12": "Python.Python.3.12" } }`. Khớp theo đoạn trọn vẹn: `3.1` không khớp `3.12.4`. |
 | `officialUrl` | | URL HTTPS trang tải chính thức |
 | `versionScheme` | ✔ | `dotted` (mặc định), `java`, `office` |
 | `versionMatchingSupported` | ✔ | `false` khi phiên bản registry không so được với dải NVD (vd Office). Khi đó tối đa Probable. |
@@ -51,7 +51,7 @@ CPE, Winget ID và URL đều phải được kiểm chứng bằng công cụ, 
 
 ## Tiêu chí kiểm chứng của công cụ
 - **CPE**: tồn tại trong NVD CPE dictionary (`cpeMatchString`) **và** (còn ít nhất một mục không deprecated **hoặc** NVD CVE API `virtualMatchString` trả về CVE tham chiếu CPE đó).
-- **Winget**: `winget show --id <id> --exact --accept-source-agreements --disable-interactivity` trả mã thoát 0 (chạy trên máy build).
+- **Package (winget)**: `winget show --id <id> --exact --accept-source-agreements --disable-interactivity` trả mã thoát 0 (chạy trên máy build).
 - **URL**: HTTPS GET (theo redirect) trả mã < 400 và đích cuối vẫn là HTTPS. Một số trang chặn client tự động (HTTP 403); khi đó trường giữ `false` thay vì đoán.
 
 This product uses the NVD API but is not endorsed or certified by the NVD.

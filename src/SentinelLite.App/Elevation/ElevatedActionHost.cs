@@ -1,4 +1,4 @@
-using SentinelLite.Core.Elevation;
+using SentinelLite.Infrastructure.Windows.Elevation;
 
 namespace SentinelLite.App.Elevation;
 

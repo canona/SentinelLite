@@ -62,7 +62,7 @@ public sealed class ProductCatalogTests
             if (p.Verification.Cpe?.Verified != true)
             {
                 Assert.False(p.CanConfirm, $"{p.Id}: CPE chưa kiểm chứng không được Confirmed.");
-                Assert.Null(p.ResolveVerifiedWingetId("1.0"));
+                Assert.Null(p.ResolveVerifiedPackageId("winget", "1.0"));
             }
         }
     }
@@ -106,25 +106,37 @@ public sealed class ProductCatalogTests
     }
 
     [Fact]
-    public void Validate_detects_duplicate_regex_and_winget_id()
+    public void Validate_detects_duplicate_regex_and_package_id()
     {
         var a = Product("a", "^Foo$", "Pub.Foo");
         var b = Product("b", "^Foo$", "Pub.Foo");
         var issues = ProductCatalogLoader.Validate(Catalog(a, b));
         Assert.Contains(issues, i => i.ProductId == "b" && i.Message.Contains("displayNamePattern", StringComparison.Ordinal));
-        Assert.Contains(issues, i => i.ProductId == "b" && i.Message.Contains("Winget ID", StringComparison.Ordinal));
+        Assert.Contains(issues, i => i.ProductId == "b" && i.Message.Contains("Trùng Package ID", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Same_package_id_under_different_managers_is_allowed()
+    {
+        var a = Product("a", "^Foo$", null) with
+        {
+            PackageIds = new Dictionary<string, string> { ["winget"] = "foo", ["apt"] = "foo" },
+        };
+        Assert.DoesNotContain(ProductCatalogLoader.Validate(Catalog(a)), i => i.Message.Contains("Package ID", StringComparison.Ordinal));
     }
 
     [Theory]
     [InlineData("Pub.Foo && calc", true)]
     [InlineData("Pub Foo", true)]
-    [InlineData("NoDot", true)]
+    [InlineData("Pub.Foo;rm", true)]
+    [InlineData("-Pub.Foo", true)]
     [InlineData("Notepad++.Notepad++", false)]
     [InlineData("Adobe.Acrobat.Reader.64-bit", false)]
-    public void Validate_rejects_unsafe_winget_ids(string id, bool expectError)
+    [InlineData("libssl3", false)]
+    public void Validate_rejects_unsafe_package_ids(string id, bool expectError)
     {
         var issues = ProductCatalogLoader.Validate(Catalog(Product("a", "^Foo$", id)));
-        Assert.Equal(expectError, issues.Any(i => i.Message.Contains("Winget ID", StringComparison.Ordinal)));
+        Assert.Equal(expectError, issues.Any(i => i.Message.Contains("Package ID", StringComparison.Ordinal)));
     }
 
     [Theory]
@@ -147,7 +159,7 @@ public sealed class ProductCatalogTests
             {
                 Status = "verified",
                 VerifiedDate = null,
-                Winget = new FieldVerification { Verified = true, Source = "" },
+                Packages = new Dictionary<string, FieldVerification> { ["winget"] = new() { Verified = true, Source = "" } },
             },
         };
         var issues = ProductCatalogLoader.Validate(Catalog(p));
@@ -187,30 +199,34 @@ public sealed class ProductCatalogTests
     [InlineData("3.13", "Python.Python.3.13")]
     [InlineData("3.9.1", null)]
     [InlineData(null, null)]
-    public void Winget_id_by_version_prefix_matches_whole_segments(string? version, string? expected)
+    public void Package_id_by_version_prefix_matches_whole_segments(string? version, string? expected)
     {
         var p = Product("py", "^Python$", null) with
         {
             Cpe = "cpe:2.3:a:python:python:*:*:*:*:*:*:*:*",
-            WingetIdByVersionPrefix = new Dictionary<string, string>
+            PackageIdsByVersionPrefix = new Dictionary<string, IReadOnlyDictionary<string, string>>
             {
-                ["3.1"] = "Python.Python.3.1",
-                ["3.12"] = "Python.Python.3.12",
-                ["3.13"] = "Python.Python.3.13",
+                ["winget"] = new Dictionary<string, string>
+                {
+                    ["3.1"] = "Python.Python.3.1",
+                    ["3.12"] = "Python.Python.3.12",
+                    ["3.13"] = "Python.Python.3.13",
+                },
             },
             Verification = Verified(cpe: true, winget: true),
         };
-        Assert.Equal(expected, p.ResolveVerifiedWingetId(version));
+        Assert.Equal(expected, p.ResolveVerifiedPackageId("winget", version));
+        Assert.Null(p.ResolveVerifiedPackageId("apt", version));
     }
 
     [Fact]
     public void Unverified_winget_or_cpe_yields_no_patch_button()
     {
         var baseP = Product("a", "^Foo$", "Pub.Foo") with { Cpe = "cpe:2.3:a:pub:foo:*:*:*:*:*:*:*:*" };
-        Assert.Null((baseP with { Verification = Verified(cpe: true, winget: false) }).ResolveVerifiedWingetId("1.0"));
-        Assert.Null((baseP with { Verification = Verified(cpe: false, winget: true) }).ResolveVerifiedWingetId("1.0"));
-        Assert.Equal("Pub.Foo", (baseP with { Verification = Verified(cpe: true, winget: true) }).ResolveVerifiedWingetId("1.0"));
-        Assert.Null((baseP with { VersionMatchingSupported = false, Verification = Verified(cpe: true, winget: true) }).ResolveVerifiedWingetId("1.0"));
+        Assert.Null((baseP with { Verification = Verified(cpe: true, winget: false) }).ResolveVerifiedPackageId("winget", "1.0"));
+        Assert.Null((baseP with { Verification = Verified(cpe: false, winget: true) }).ResolveVerifiedPackageId("winget", "1.0"));
+        Assert.Equal("Pub.Foo", (baseP with { Verification = Verified(cpe: true, winget: true) }).ResolveVerifiedPackageId("winget", "1.0"));
+        Assert.Null((baseP with { VersionMatchingSupported = false, Verification = Verified(cpe: true, winget: true) }).ResolveVerifiedPackageId("winget", "1.0"));
     }
 
     private static CatalogVerification Verified(bool cpe, bool winget) => new()
@@ -218,7 +234,7 @@ public sealed class ProductCatalogTests
         Status = "partial",
         VerifiedDate = new DateOnly(2026, 12, 16),
         Cpe = new FieldVerification { Verified = cpe, Source = "test" },
-        Winget = new FieldVerification { Verified = winget, Source = "test" },
+        Packages = new Dictionary<string, FieldVerification> { ["winget"] = new() { Verified = winget, Source = "test" } },
     };
 
     private static CatalogProduct Product(string id, string pattern, string? winget) => new()
@@ -226,7 +242,7 @@ public sealed class ProductCatalogTests
         Id = id,
         Name = id,
         DisplayNamePattern = pattern,
-        WingetId = winget,
+        PackageIds = winget is null ? null : new Dictionary<string, string> { ["winget"] = winget },
         Verification = new CatalogVerification { Status = "unverified" },
     };
 

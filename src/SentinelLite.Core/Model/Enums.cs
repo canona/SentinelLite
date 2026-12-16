@@ -1,15 +1,17 @@
 namespace SentinelLite.Core.Model;
 
-/// <summary>Kết quả kiểm tra chữ ký số. Không bao giờ gộp lỗi kiểm tra thành <see cref="Unsigned"/>.</summary>
+/// <summary>
+/// Kết quả kiểm tra chữ ký số (trung lập hệ điều hành). Không bao giờ gộp lỗi kiểm tra thành <see cref="Unsigned"/>.
+/// </summary>
 public enum SignatureStatus
 {
-    /// <summary>Chưa kiểm tra / không đọc được (lỗi, timeout, không đủ quyền).</summary>
+    /// <summary>Chưa kiểm tra / không kiểm tra được (lỗi, timeout, không đủ quyền).</summary>
     Unknown = 0,
-    /// <summary>Chữ ký Authenticode nhúng trong file, hợp lệ.</summary>
+    /// <summary>Chữ ký nhúng trong file, hợp lệ.</summary>
     ValidEmbedded = 1,
-    /// <summary>File được ký qua catalog (.cat) của Windows, hợp lệ.</summary>
+    /// <summary>Hợp lệ nhờ danh mục chữ ký của hệ điều hành (Windows: catalog .cat; nền tảng khác: CSDL gói đã ký).</summary>
     ValidCatalog = 2,
-    /// <summary>Đã kiểm chứng chắc chắn là không có chữ ký (cả nhúng lẫn catalog).</summary>
+    /// <summary>Đã kiểm chứng chắc chắn là không có chữ ký (cả nhúng lẫn danh mục).</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1720", Justification = "Tên trạng thái theo đặc tả sản phẩm.")]
     Unsigned = 3,
     /// <summary>Có chữ ký nhưng không hợp lệ (bị sửa, chứng thư thu hồi/không tin cậy...).</summary>
@@ -25,15 +27,17 @@ public enum RiskLevel
     Critical = 4,
 }
 
-/// <summary>Loại đối tượng chạy ngầm/persistence.</summary>
+/// <summary>
+/// Nhóm đối tượng chạy ngầm, trung lập hệ điều hành. Cơ chế cụ thể (Run key, Startup folder, systemd, cron…)
+/// nằm ở <see cref="AutorunItem.Mechanism"/> do provider của nền tảng điền.
+/// </summary>
 public enum AutorunKind
 {
     Process = 0,
     Service = 1,
     ScheduledTask = 2,
-    RegistryRun = 3,
-    RegistryRunOnce = 4,
-    StartupFolder = 5,
+    /// <summary>Mục tự chạy khi đăng nhập/khởi động (Windows: Run/RunOnce, Startup folder).</summary>
+    StartupEntry = 3,
 }
 
 /// <summary>Mức tin cậy khi đối chiếu phần mềm đã cài với catalog/CVE.</summary>

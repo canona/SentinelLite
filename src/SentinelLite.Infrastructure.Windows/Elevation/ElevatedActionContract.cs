@@ -1,4 +1,4 @@
-namespace SentinelLite.Core.Elevation;
+namespace SentinelLite.Infrastructure.Windows.Elevation;
 
 /// <summary>
 /// Allowlist CỐ ĐỊNH các hành động được phép chạy qua tiến trình nâng quyền.
