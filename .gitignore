@@ -8,3 +8,5 @@ artifacts/
 publish/
 *.log
 .idea/
+# File khóa tạm của Microsoft Office
+~$*
