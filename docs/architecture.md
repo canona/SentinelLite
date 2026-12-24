@@ -212,7 +212,8 @@ Probable và "Không xác định" không bị trừ điểm. Nhãn: 90–100 An
 - Mọi tác vụ quét chạy ngoài UI thread, `Parallel.ForEachAsync` với MaxDOP = max(2, ProcessorCount/2); mỗi file kiểm tra chữ ký có timeout riêng (mặc định 5s).
 - DataGrid dùng `VirtualizingPanel.IsVirtualizing=True`, `VirtualizationMode=Recycling`.
 - Không giữ toàn bộ dữ liệu NVD trong RAM: xử lý theo trang và ghi xuống SQLite.
-- Đo Private Working Set bằng `Get-Process SentinelLite.App | Select PrivateMemorySize64` (và Performance Monitor counter `Process(SentinelLite.App)\Working Set - Private`), ghi vào báo cáo nghiệm thu.
+- `MemoryTrim`: 3 giây sau mỗi lần quét/đối chiếu lại, chạy một GC nén (Aggressive, nén LOH) để trả heap đã cấp cho đỉnh tải về hệ điều hành (idle 184,5 MB → 49,2 MB). Giữ GC concurrent mặc định (tắt đi làm đỉnh lúc quét vượt 250 MB).
+- Đo Private Working Set = `Win32_PerfRawData_PerfProc_Process.WorkingSetPrivate` (bộ đếm "Working Set - Private"), lấy mẫu mỗi giây bằng `build/measure-memory.ps1`; số đo ở [acceptance-report.md](acceptance-report.md) §3.
 
 ## 11. Đóng gói
 Framework-dependent `win-x64` (`dotnet publish -c Release -r win-x64 --self-contained false`). Có installer Inno Setup (`installer/SentinelLite.iss`, kiểm tra .NET 10 Desktop Runtime và gỡ rule firewall `SentinelLite-*` khi gỡ cài đặt) và bản portable ZIP. Ký số (code signing) là bước phát hành riêng, không tự ký bằng chứng thư tự tạo.

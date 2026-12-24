@@ -69,6 +69,7 @@
           <!-- Hành động -->
           <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="12">
             <WrapPanel>
+              <Button Content="Mở thư mục chứa file" Margin="0,0,8,8" Command="{Binding OpenFolderCommand}" />
               <Button Content="Kết thúc tiến trình" Style="{StaticResource DangerButton}" Margin="0,0,8,8" Command="{Binding KillCommand}"
                       IsEnabled="{Binding State.IsIdle}" Visibility="{Binding CanKill, Converter={StaticResource VisibleWhen}}" />
               <Button Content="Dừng dịch vụ" Margin="0,0,8,8" Command="{Binding StopServiceCommand}" IsEnabled="{Binding State.IsIdle}"

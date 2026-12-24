@@ -48,6 +48,7 @@ public sealed partial class VulnerabilitiesViewModel : ObservableObject
     private readonly ILogger<VulnerabilitiesViewModel> _logger;
     private readonly StringBuilder _log = new();
     private CancellationTokenSource? _patchCts;
+    private CancellationTokenSource? _osCts;
     private IReadOnlyList<SoftwareRow> _allSoftware = [];
 
     public VulnerabilitiesViewModel(
@@ -292,13 +293,19 @@ public sealed partial class VulnerabilitiesViewModel : ObservableObject
 
         IsSearchingOs = true;
         OsStatus = "Đang tìm bản cập nhật Windows (có thể mất vài phút)…";
+        using var cts = new CancellationTokenSource();
+        _osCts = cts;
         try
         {
-            var list = await _os.SearchAsync(null, CancellationToken.None);
+            var list = await _os.SearchAsync(null, cts.Token);
             OsUpdates = list.Select(u => new OsUpdateRow(u)).ToList();
             OsStatus = list.Count == 0
                 ? "Không có bản cập nhật Windows nào chưa cài."
                 : $"{list.Count} bản cập nhật chưa cài, trong đó {list.Count(u => u.IsSecurity)} bản bảo mật.";
+        }
+        catch (OperationCanceledException)
+        {
+            OsStatus = "Đã hủy tìm bản cập nhật Windows.";
         }
         catch (Exception ex) when (ex is COMException or InvalidOperationException or UnauthorizedAccessException)
         {
@@ -308,8 +315,12 @@ public sealed partial class VulnerabilitiesViewModel : ObservableObject
         finally
         {
             IsSearchingOs = false;
+            _osCts = null;
         }
     }
+
+    [RelayCommand]
+    private void CancelOsSearch() => _osCts?.Cancel();
 
     [RelayCommand]
     private async Task InstallOsUpdates()

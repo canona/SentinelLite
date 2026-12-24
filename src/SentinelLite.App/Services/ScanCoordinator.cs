@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using SentinelLite.Core.Abstractions;
 using SentinelLite.Core.Model;
@@ -70,6 +70,7 @@ public sealed class ScanCoordinator(
             state.IsScanning = false;
             state.ProgressPercent = null;
             _cts = null;
+            MemoryTrim.Schedule();
         }
     }
 
@@ -79,6 +80,7 @@ public sealed class ScanCoordinator(
         if (state.LastScan is { } scan)
         {
             await ApplyAsync(scan, state.SoftwareMatches, save: false, cancellationToken);
+            MemoryTrim.Schedule();
         }
     }
 

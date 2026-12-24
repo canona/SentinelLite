@@ -124,8 +124,24 @@ public sealed class IntelCoordinator(
             return false;
         }
 
-        var s = await store.GetFeedStatusAsync(DataSourceKind.CisaKev, ct);
-        return s?.LastSuccessUtc is not { } last || clock.UtcNow - last > ThreatIntelService.AutoSyncInterval;
+        var kev = await store.GetFeedStatusAsync(DataSourceKind.CisaKev, ct);
+        var nvd = await store.GetFeedStatusAsync(DataSourceKind.Nvd, ct);
+        return IsAutoSyncDue(kev, nvd, clock.UtcNow);
+    }
+
+    /// <summary>Sau lần thử gần nhất (thành công hay lỗi) chờ tối thiểu chừng này trước khi tự đồng bộ lại.</summary>
+    public static readonly TimeSpan AutoRetryAfterFailure = TimeSpan.FromHours(1);
+
+    /// <summary>
+    /// Đến hạn khi nguồn cũ hơn trong KEV/NVD chưa từng thành công hoặc đã quá 12 giờ – nhưng không thử lại trong vòng 1 giờ
+    /// sau lần thử gần nhất (tránh mỗi lần mở app lại đồng bộ đầy đủ khi một nguồn lỗi kéo dài, vd HTTP 403).
+    /// </summary>
+    public static bool IsAutoSyncDue(FeedSyncStatus? kev, FeedSyncStatus? nvd, DateTimeOffset utcNow)
+    {
+        DateTimeOffset? oldestSuccess = kev?.LastSuccessUtc is { } k && nvd?.LastSuccessUtc is { } n ? (k < n ? k : n) : null;
+        var stale = oldestSuccess is null || utcNow - oldestSuccess.Value > ThreatIntelService.AutoSyncInterval;
+        var lastAttempt = new[] { kev?.LastAttemptUtc, nvd?.LastAttemptUtc }.Max();
+        return stale && (lastAttempt is null || utcNow - lastAttempt.Value > AutoRetryAfterFailure);
     }
 
     public async Task RefreshStatusAsync(CancellationToken ct)

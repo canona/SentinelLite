@@ -87,6 +87,35 @@ public sealed class BrowserAndSettingsTests
     }
 }
 
+public sealed class AutoSyncTests
+{
+    private static FeedSyncStatus S(DataSourceKind k, DateTimeOffset? ok, DateTimeOffset? attempt) => new(k, true, ok, attempt, null, false);
+
+    [Fact]
+    public void Due_when_never_synced_and_never_attempted() => Assert.True(IntelCoordinator.IsAutoSyncDue(null, null, T0));
+
+    [Fact]
+    public void Not_due_when_both_fresh() =>
+        Assert.False(IntelCoordinator.IsAutoSyncDue(S(DataSourceKind.CisaKev, T0, T0), S(DataSourceKind.Nvd, T0, T0), T0.AddHours(11)));
+
+    [Fact]
+    public void Failing_source_is_retried_at_most_hourly()
+    {
+        var kev = S(DataSourceKind.CisaKev, null, T0);
+        var nvd = S(DataSourceKind.Nvd, T0, T0);
+        Assert.False(IntelCoordinator.IsAutoSyncDue(kev, nvd, T0.AddMinutes(30)));
+        Assert.True(IntelCoordinator.IsAutoSyncDue(kev, nvd, T0.AddMinutes(61)));
+    }
+
+    [Fact]
+    public void Stale_by_older_source()
+    {
+        var kev = S(DataSourceKind.CisaKev, T0.AddHours(-13), T0.AddHours(-13));
+        var nvd = S(DataSourceKind.Nvd, T0, T0.AddHours(-13));
+        Assert.True(IntelCoordinator.IsAutoSyncDue(kev, nvd, T0.AddHours(2)));
+    }
+}
+
 public sealed class ProcessRowTests
 {
     [Fact]

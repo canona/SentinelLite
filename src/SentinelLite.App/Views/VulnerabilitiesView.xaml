@@ -177,6 +177,8 @@
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
               <Button Content="Tìm bản cập nhật Windows" Command="{Binding SearchOsUpdatesCommand}"
                       IsEnabled="{Binding IsSearchingOs, Converter={StaticResource Not}}" />
+              <Button Content="Hủy tìm" Margin="8,0,0,0" Command="{Binding CancelOsSearchCommand}"
+                      Visibility="{Binding IsSearchingOs, Converter={StaticResource VisibleWhen}}" />
               <Button Content="Cài bản đã chọn" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" Command="{Binding InstallOsUpdatesCommand}"
                       IsEnabled="{Binding State.IsIdle}" Visibility="{Binding OsUpdates, Converter={StaticResource VisibleWhen}}" />
             </StackPanel>

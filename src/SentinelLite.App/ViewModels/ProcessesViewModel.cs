@@ -102,6 +102,18 @@ public sealed partial class ProcessesViewModel : ObservableObject
         }
     }
 
+    /// <summary>Mở thư mục chứa file (Explorer, ArgumentList) – không thay đổi hệ thống.</summary>
+    [RelayCommand]
+    private void OpenFolder()
+    {
+        if (SelectedInstance?.Item.EffectiveBinaryPath is { } path && System.IO.Path.GetDirectoryName(path) is { } dir && System.IO.Directory.Exists(dir))
+        {
+            var psi = new System.Diagnostics.ProcessStartInfo("explorer.exe") { UseShellExecute = false };
+            psi.ArgumentList.Add(dir);
+            using var p = System.Diagnostics.Process.Start(psi);
+        }
+    }
+
     [RelayCommand]
     private async Task Kill()
     {
