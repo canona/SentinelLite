@@ -45,6 +45,8 @@ Kết quả nằm trong `artifacts\`. Đo RAM: `build\measure-memory.ps1 -Exe ar
 - NCSC Việt Nam: tắt mặc định, chỉ bật khi bạn nhập URL feed chính thức trong Cài đặt.
 
 ## Tài liệu
+- [docs/gioi-thieu-san-pham.md](docs/gioi-thieu-san-pham.md): giới thiệu phần mềm và các tính năng (cho người dùng) – [bản Word](docs/SentinelLite-Gioi-thieu.docx)
+- [docs/huong-dan-su-dung.md](docs/huong-dan-su-dung.md): hướng dẫn sử dụng chi tiết – [bản Word](docs/SentinelLite-Huong-dan-su-dung.docx)
 - [docs/acceptance-report.md](docs/acceptance-report.md): báo cáo nghiệm thu, số đo hiệu năng
 - [docs/architecture.md](docs/architecture.md): kiến trúc, quyết định kỹ thuật
 - [docs/product-catalog.md](docs/product-catalog.md): cách thêm sản phẩm vào catalog

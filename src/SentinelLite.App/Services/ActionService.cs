@@ -214,13 +214,13 @@ public sealed class ActionService(
     /// <summary>Package ID đã kiểm chứng trong catalog cho trình quản lý gói của nền tảng (null = không vá được).</summary>
     public string? PackageIdFor(SoftwareMatch m) => PatchCoordinator.PackageIdFor(m, updater.ManagerName);
 
-    public async Task<IReadOnlyList<PatchReport>> PatchAsync(IReadOnlyList<SoftwareMatch> targets, IProgress<string> output, CancellationToken ct)
+    public async Task<IReadOnlyList<PatchReport>> PatchAsync(IReadOnlyList<SoftwareMatch> targets, IProgress<string> output, CancellationToken stopRemaining, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(targets);
         state.IsActing = true;
         try
         {
-            var reports = await patcher.PatchAllAsync(targets, output, ct);
+            var reports = await patcher.PatchAllAsync(targets, output, stopRemaining, ct);
             foreach (var r in reports)
             {
                 await patchHistory.AddAsync(Data.PatchHistoryRepository.FromReport(updater.ManagerName, r), CancellationToken.None);

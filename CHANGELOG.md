@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Tài liệu người dùng, sửa nút hủy vá (2026-12-24)
+- **Tài liệu**: [giới thiệu phần mềm](docs/gioi-thieu-san-pham.md) và [hướng dẫn sử dụng](docs/huong-dan-su-dung.md), kèm bản Word `docs/SentinelLite-Gioi-thieu.docx`, `docs/SentinelLite-Huong-dan-su-dung.docx`. Bản Word được tạo từ bản Markdown.
+- **Sửa "Hủy phần còn lại"**: trước đây nút này dừng luôn winget đang chạy, có thể để lại bản cài dở dang. Nay phần mềm đang cập nhật được cài xong, chỉ bỏ qua các mục chưa tới lượt. Thêm nút **"Dừng ngay"** (có cảnh báo và xác nhận) để ngắt winget bị treo.
+- **Sửa mất kết quả vá khi hủy**: hủy đúng lúc đang đọc lại phiên bản không còn làm mất báo cáo và lịch sử vá; không dừng được trình cài đặt chạy quyền quản trị cũng không còn gây lỗi chưa xử lý.
+- **Màn hình Giới thiệu**: nói rõ tên chuẩn (CPE) của phần mềm trên máy có trong catalog được gửi tới NVD, không kèm phiên bản. Câu cũ "Không gửi danh sách phần mềm" dễ gây hiểu nhầm.
+- Test: **565 – 561 đạt, 0 trượt, 4 bỏ qua** (tích hợp, opt-in). Chưa chạy hủy với winget thật (theo quy tắc không vá thật trên máy người dùng).
+- ZIP portable đóng gói lại: SHA-256 `69CA1134E95995B4881B1B04D82C07EEDD73A144B37BAA85B8A459FEB927DDD2`.
+
 ### Giai đoạn 5: Đóng gói, đo hiệu năng, nghiệm thu (2026-12-24)
 - **Đóng gói**: `build/package.ps1` – publish Release win-x64 framework-dependent → `artifacts/publish` (27 file, 4,6 MB), ZIP portable `SentinelLite-1.0.0-win-x64-portable.zip` (2,2 MB, SHA-256 `88448EF47C8B507D220BD0A66BE5B1096479E6CE60CE5C413FDF4F29F15CE047`), gọi ISCC nếu có. `installer/SentinelLite.iss` (Inno Setup 6): x64, Windows 10 22H2+, kiểm tra .NET 10 Desktop Runtime và mở trang tải chính thức nếu thiếu, khi gỡ xóa rule `SentinelLite-BlockRDP-External` + khóa backup HKLM, giải thích các thay đổi SMBv1/UAC được giữ lại. **Installer chưa được build** (máy dev không có Inno Setup). Chưa ký số – bước phát hành riêng.
 - **Bộ nhớ**: lần đo sạch đầu tiên idle 184,5 MB (**chưa đạt** ≤ 120 MB). Thêm `MemoryTrim`: 3 giây sau khi quét/đối chiếu xong chạy một GC nén (Aggressive, nén LOH). Đo lại (Release, Private WS): idle **49,2 MB**, đỉnh khi quét nhanh **181,8 MB**, chuỗi quét sâu + đồng bộ NVD đỉnh **186,7 MB**, sau đó 51,9 MB. Đã thử tắt concurrent GC: idle 94 MB nhưng đỉnh 251 MB → không dùng.

@@ -75,13 +75,15 @@ public sealed class PatchCoordinator(IPackageUpdater updater, ISoftwareInventory
         }
         catch (OperationCanceledException)
         {
-            return Report(target, id, new PatchOutcome(PatchResult.Cancelled, null, "Đã hủy."), null, started);
+            return Report(target, id, new PatchOutcome(PatchResult.Cancelled, null,
+                "Đã dừng giữa chừng – bản cài có thể dở dang, trình cài đặt có thể vẫn đang chạy. Hãy kiểm tra phần mềm và vá lại."), null, started);
         }
 
         string? after = null;
         if (outcome.Result is PatchResult.Succeeded or PatchResult.RestartRequired or PatchResult.AlreadyLatest)
         {
-            after = await ReadVersionAsync(target, cancellationToken).ConfigureAwait(false);
+            // Trình cài đã chạy xong: hủy lúc này không được làm mất kết quả, nên việc đọc lại phiên bản không nhận token hủy.
+            after = await ReadVersionAsync(target, CancellationToken.None).ConfigureAwait(false);
             var increased = after is not null && target.Software.DisplayVersion is not null &&
                             VersionComparer.TryCompare(after, target.Software.DisplayVersion) > 0;
             if (outcome.Result == PatchResult.Succeeded && !increased)
@@ -97,14 +99,19 @@ public sealed class PatchCoordinator(IPackageUpdater updater, ISoftwareInventory
         return Report(target, id, outcome, after, started);
     }
 
-    /// <summary>"Vá tất cả khẩn cấp": tuần tự, gói lỗi không dừng các gói sau.</summary>
-    public async Task<IReadOnlyList<PatchReport>> PatchAllAsync(IEnumerable<SoftwareMatch> targets, IProgress<string>? output, CancellationToken cancellationToken)
+    /// <summary>"Vá tất cả khẩn cấp": tuần tự, gói lỗi không dừng các gói sau. Luôn trả báo cáo cho mọi mục, kể cả khi bị hủy.</summary>
+    /// <param name="targets">Các phần mềm cần vá, theo thứ tự.</param>
+    /// <param name="output">Nhật ký của trình quản lý gói.</param>
+    /// <param name="stopRemaining">Bỏ qua các mục chưa bắt đầu; mục đang cập nhật vẫn chạy đến khi xong.</param>
+    /// <param name="cancellationToken">Dừng ngay cả mục đang cập nhật (bản cài có thể dở dang).</param>
+    public async Task<IReadOnlyList<PatchReport>> PatchAllAsync(
+        IEnumerable<SoftwareMatch> targets, IProgress<string>? output, CancellationToken stopRemaining, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(targets);
         var reports = new List<PatchReport>();
         foreach (var t in targets)
         {
-            if (cancellationToken.IsCancellationRequested)
+            if (stopRemaining.IsCancellationRequested || cancellationToken.IsCancellationRequested)
             {
                 reports.Add(Report(t, PackageIdFor(t, updater.ManagerName), new PatchOutcome(PatchResult.Cancelled, null, "Đã hủy trước khi vá."), null, clock.UtcNow));
                 continue;

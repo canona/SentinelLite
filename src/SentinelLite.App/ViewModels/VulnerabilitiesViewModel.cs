@@ -47,6 +47,7 @@ public sealed partial class VulnerabilitiesViewModel : ObservableObject
     private readonly AppInfo _info;
     private readonly ILogger<VulnerabilitiesViewModel> _logger;
     private readonly StringBuilder _log = new();
+    private CancellationTokenSource? _stopRemainingCts;
     private CancellationTokenSource? _patchCts;
     private CancellationTokenSource? _osCts;
     private IReadOnlyList<SoftwareRow> _allSoftware = [];
@@ -96,6 +97,10 @@ public sealed partial class VulnerabilitiesViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool IsPatching { get; set; }
+
+    /// <summary>Đang vá nhiều phần mềm và chưa yêu cầu bỏ qua phần còn lại.</summary>
+    [ObservableProperty]
+    public partial bool CanSkipRemaining { get; set; }
 
     [ObservableProperty]
     public partial int UrgentCount { get; set; }
@@ -178,8 +183,33 @@ public sealed partial class VulnerabilitiesViewModel : ObservableObject
         await RunPatchAsync(targets);
     }
 
+    /// <summary>Bỏ qua các phần mềm chưa tới lượt; phần mềm đang cập nhật vẫn chạy đến khi xong.</summary>
     [RelayCommand]
-    private void CancelPatch() => _patchCts?.Cancel();
+    private void SkipRemaining()
+    {
+        if (_stopRemainingCts is not { } cts)
+        {
+            return;
+        }
+
+        cts.Cancel();
+        CanSkipRemaining = false;
+        AppendLog("Đã nhận yêu cầu hủy phần còn lại – chờ phần mềm đang cập nhật cài xong.");
+    }
+
+    /// <summary>Dừng cả winget đang chạy (vd bị treo). Có thể để lại bản cài dở dang nên phải xác nhận.</summary>
+    [RelayCommand]
+    private void AbortPatch()
+    {
+        if (_dialogs.Confirm("Dừng ngay bản đang cập nhật",
+                "Dừng winget ngay lập tức và bỏ qua các phần mềm còn lại?\n\n" +
+                "Phần mềm đang cập nhật có thể bị cài dở dang và cần vá lại. Trình cài đặt đang chạy quyền quản trị có thể không dừng được. " +
+                "Chỉ nên dùng khi việc cập nhật bị treo."))
+        {
+            // Việc vá có thể đã xong trong lúc hộp thoại mở – khi đó _patchCts là null.
+            _patchCts?.Cancel();
+        }
+    }
 
     [RelayCommand]
     private static void OpenOfficialPage(CveRow? row) => Browser.Open(row?.OfficialUrl);
@@ -209,21 +239,22 @@ public sealed partial class VulnerabilitiesViewModel : ObservableObject
         _log.Clear();
         PatchLog = string.Empty;
         IsPatching = true;
+        CanSkipRemaining = targets.Count > 1;
+        using var stopRemaining = new CancellationTokenSource();
         using var cts = new CancellationTokenSource();
+        _stopRemainingCts = stopRemaining;
         _patchCts = cts;
         var progress = new Progress<string>(AppendLog);
-        IReadOnlyList<PatchReport> reports = [];
+        IReadOnlyList<PatchReport> reports;
         try
         {
-            reports = await _actions.PatchAsync(targets, progress, cts.Token);
-        }
-        catch (OperationCanceledException)
-        {
-            AppendLog("Đã hủy các bản cập nhật chưa bắt đầu.");
+            reports = await _actions.PatchAsync(targets, progress, stopRemaining.Token, cts.Token);
         }
         finally
         {
             IsPatching = false;
+            CanSkipRemaining = false;
+            _stopRemainingCts = null;
             _patchCts = null;
         }
 

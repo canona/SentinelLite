@@ -102,8 +102,12 @@
       <Border Style="{StaticResource Card}" Margin="0,0,0,16" Padding="12" Visibility="{Binding PatchLog, Converter={StaticResource VisibleWhen}}">
         <DockPanel>
           <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-            <Button DockPanel.Dock="Right" Content="Hủy phần còn lại" Style="{StaticResource SmallButton}" Command="{Binding CancelPatchCommand}"
+            <Button DockPanel.Dock="Right" Content="Dừng ngay" Style="{StaticResource SmallButton}" Margin="8,0,0,0" Command="{Binding AbortPatchCommand}"
+                    ToolTip="Dừng cả phần mềm đang cập nhật – có thể để lại bản cài dở dang. Chỉ dùng khi bị treo."
                     Visibility="{Binding IsPatching, Converter={StaticResource VisibleWhen}}" />
+            <Button DockPanel.Dock="Right" Content="Hủy phần còn lại" Style="{StaticResource SmallButton}" Command="{Binding SkipRemainingCommand}"
+                    ToolTip="Bỏ qua các phần mềm chưa tới lượt; phần mềm đang cập nhật vẫn được cài xong"
+                    Visibility="{Binding CanSkipRemaining, Converter={StaticResource VisibleWhen}}" />
             <TextBlock Text="Nhật ký cập nhật (winget)" Style="{StaticResource H2}" Margin="0" />
           </DockPanel>
           <TextBox Text="{Binding PatchLog, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas" FontSize="12" MaxHeight="200"

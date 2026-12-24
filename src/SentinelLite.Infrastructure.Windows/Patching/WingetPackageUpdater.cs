@@ -76,9 +76,9 @@ public sealed class ProcessRunner : IProcessRunner
             {
                 p.Kill(entireProcessTree: true);
             }
-            catch (InvalidOperationException)
+            catch (Exception ex) when (ex is InvalidOperationException or AggregateException or System.ComponentModel.Win32Exception)
             {
-                // đã thoát
+                // Đã thoát, hoặc trình cài đặt con chạy quyền quản trị nên tiến trình quyền người dùng không dừng được.
             }
 
             if (cancellationToken.IsCancellationRequested)

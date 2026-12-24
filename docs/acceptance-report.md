@@ -17,7 +17,7 @@ Trạng thái: **Đạt** (đã chạy kiểm chứng) · **Đạt (fake)** (ki�
 | Tiêu chí | Kết quả | Bằng chứng |
 |---|---|---|
 | Build sạch không warning | **Đạt** | `dotnet build SentinelLite.slnx` → 0 Warning(s), 0 Error(s) (warnings as errors, analyzers latest-recommended) |
-| Chạy toàn bộ test, báo số thật | **Đạt** | `dotnet test --solution SentinelLite.slnx` → 561 test: 557 đạt, 0 trượt, 4 bỏ qua (tích hợp) – §9 |
+| Chạy toàn bộ test, báo số thật | **Đạt** | `dotnet test --solution SentinelLite.slnx` → 565 test: 561 đạt, 0 trượt, 4 bỏ qua (tích hợp) – §9 |
 | Test tích hợp chỉ chạy khi opt-in | **Đạt** | 4 test `Integration/*` bỏ qua trừ khi `SENTINELLITE_INTEGRATION=1`; cả 4 chỉ đọc |
 | Không chạy kill/disable/hardening/patch trên máy thật | **Đạt** | Các hành động này chỉ được test bằng runner/registry/firewall/elevator giả (`Hardening/`, `Patching/`, `Elevation/`). Khi chạy thử app không bấm hành động nào. |
 | Unit test: risk scoring, catalog/CPE + mức tin cậy, parse KEV/NVD bằng dữ liệu mẫu, mask secret, điểm bảo mật, whitelist mất hiệu lực khi đổi hash | **Đạt** | `Core/RiskEngineTests`, `Vulnerabilities/*`, `ThreatIntel/*` (`TestData/nvd-page-synthetic.json`, KEV mẫu), `Core/SecretMaskerTests`, `Core/SecurityScoreTests`, `Core/WhitelistMatcherTests` |
@@ -97,7 +97,7 @@ Cách đo:
 | OSV chỉ cho sản phẩm có ecosystem | Đạt (không dùng) | D6: chưa có ánh xạ rõ ràng nên OSV tắt |
 | NCSC không bịa URL | Đạt | D11: mặc định trống/tắt, người dùng nhập URL HTTPS |
 | Đồng bộ thủ công + tự động khi mở app nếu > 12 giờ (bật/tắt) | Đạt | `IntelCoordinator.IsAutoSyncDue` (thêm: không thử lại trong vòng 1 giờ sau lần thử gần nhất, tránh đồng bộ lại mỗi lần mở khi một nguồn lỗi kéo dài) |
-| Winget: allowlist, cờ đúng, stream log, timeout, hủy, mã thoát đặc biệt, kiểm chứng lại phiên bản | Đạt (fake) | `PatchingTests`; cờ đối chiếu `winget upgrade --help`, mã thoát đối chiếu `winget error` |
+| Winget: allowlist, cờ đúng, stream log, timeout, hủy, mã thoát đặc biệt, kiểm chứng lại phiên bản | Đạt (fake) | `PatchingTests` (gồm "Hủy phần còn lại" và "Dừng ngay"); cờ đối chiếu `winget upgrade --help`, mã thoát đối chiếu `winget error` |
 | "Vá tất cả khẩn cấp": danh sách trước, xác nhận một lần, tuần tự, lỗi không dừng gói khác, tổng kết | Đạt (fake) | `PatchCoordinator.PatchAllAsync` + `CveRow.UrgentTargets` |
 | WUA: late binding, interface + fake, tiến độ + hủy ở UI, EULA sau xác nhận, không tự restart | Đạt (tìm: thật, chỉ đọc; cài: fake) | Tìm thật 27 s (3 bản chưa cài); nút "Hủy tìm"; cài trong elevator chỉ UpdateID đã chọn |
 | One-Click Hardening: backup trước, hoàn tác + kiểm chứng, idempotent, rule tiền tố `SentinelLite-`, không sửa mục GPO | Đạt (fake) | `HardeningFixerTests` (registry/firewall/vault giả); không chạy thật |
@@ -122,14 +122,14 @@ Cách đo:
 | Tiêu chí | Kết quả | Bằng chứng |
 |---|---|---|
 | Framework-dependent win-x64 | Đạt | `dotnet publish … -c Release -r win-x64 --self-contained false` → `artifacts/publish` (27 file, 4,6 MB) |
-| Portable ZIP | Đạt | `build/package.ps1` → `artifacts/SentinelLite-1.0.0-win-x64-portable.zip` (2,2 MB, SHA-256 `88448EF47C8B507D220BD0A66BE5B1096479E6CE60CE5C413FDF4F29F15CE047`) |
+| Portable ZIP | Đạt | `build/package.ps1` → `artifacts/SentinelLite-1.0.0-win-x64-portable.zip` (2,2 MB, SHA-256 `69CA1134E95995B4881B1B04D82C07EEDD73A144B37BAA85B8A459FEB927DDD2`) |
 | Installer Inno Setup | **Script đủ, chưa build** | Máy dev không có `ISCC.exe`. Script [installer/SentinelLite.iss](../installer/SentinelLite.iss): kiểm tra .NET 10 Desktop Runtime x64 (hướng dẫn mở trang tải của Microsoft), gỡ rule `SentinelLite-BlockRDP-External` và khóa `HKLM\SOFTWARE\SentinelLite` khi gỡ cài đặt. Build: cài Inno Setup 6 rồi chạy `build\package.ps1` hoặc `ISCC.exe installer\SentinelLite.iss` |
 | Ký số | Chưa ký (đúng yêu cầu) | Bản build chưa ký nên SmartScreen sẽ cảnh báo. Ký số bằng chứng thư code-signing hợp lệ là bước phát hành riêng; không tự ký bằng chứng thư tự tạo |
 
 ## 9. Kết quả test cuối
 
 - `dotnet build SentinelLite.slnx`: 0 Warning(s), 0 Error(s).
-- `dotnet test --solution SentinelLite.slnx`: **561 test – 557 đạt, 0 trượt, 4 bỏ qua** (4 test tích hợp chỉ chạy khi `SENTINELLITE_INTEGRATION=1`).
+- `dotnet test --solution SentinelLite.slnx`: **565 test – 561 đạt, 0 trượt, 4 bỏ qua** (4 test tích hợp chỉ chạy khi `SENTINELLITE_INTEGRATION=1`).
 - Test tích hợp chỉ đọc (Release, opt-in): quét lạnh 17.077 ms (433 file kiểm chữ ký), quét ấm 5.278 ms (431 trúng cache).
 
 Chi tiết thay đổi: [CHANGELOG](../CHANGELOG.md), mục Giai đoạn 5.

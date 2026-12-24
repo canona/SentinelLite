@@ -29,8 +29,9 @@ public sealed partial class AboutViewModel(AppInfo info)
 
     public IReadOnlyList<string> Privacy { get; } =
     [
-        "Không telemetry, không tài khoản. Không gửi danh sách phần mềm, hash hay command-line ra ngoài.",
-        "Chỉ gửi ra ngoài: chuỗi CPE công khai của sản phẩm trong catalog (khi tra NVD) và yêu cầu tải danh sách CISA KEV / tin NCSC.",
+        "Không telemetry, không tài khoản. Tiến trình, hash, command-line, phiên bản phần mềm và kết quả quét không rời khỏi máy.",
+        "Khi tra lỗ hổng, SentinelLite gửi cho NVD tên chuẩn (CPE) của những phần mềm trên máy có trong catalog, không kèm phiên bản. Vì vậy NVD có thể biết địa chỉ IP của bạn đang hỏi về những sản phẩm nào.",
+        "Ngoài ra chỉ tải danh sách CISA KEV và tin NCSC (nếu bạn cấu hình). winget và Windows Update tự kết nối tới máy chủ của chúng khi bạn dùng.",
         "NVD API key lưu trong Windows Credential Manager, không ghi log.",
         "Dữ liệu cục bộ: %LocalAppData%\\SentinelLite (CSDL, log 7 ngày, sao lưu, báo cáo).",
     ];

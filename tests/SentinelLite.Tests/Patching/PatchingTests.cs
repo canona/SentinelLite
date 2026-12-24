@@ -23,12 +23,28 @@ internal sealed class FakeRunner(Func<string, IReadOnlyList<string>, ProcessRunR
     }
 }
 
+/// <summary>Trình cập nhật giả nhận token để kiểm tra ngữ nghĩa hủy.</summary>
+internal sealed class FakeUpdater(Func<string, CancellationToken, PatchOutcome> respond) : IPackageUpdater
+{
+    public List<string> Ids { get; } = [];
+    public string ManagerName => "winget";
+
+    public Task<PatchOutcome> UpgradeAsync(string packageId, IProgress<string>? output, CancellationToken cancellationToken)
+    {
+        Ids.Add(packageId);
+        return Task.FromResult(respond(packageId, cancellationToken));
+    }
+}
+
 internal sealed class MutableInventory(params InstalledSoftware[] items) : ISoftwareInventoryProvider
 {
     public List<InstalledSoftware> Items { get; } = [.. items];
 
-    public Task<IReadOnlyList<InstalledSoftware>> GetInstalledSoftwareAsync(CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyList<InstalledSoftware>>(Items.ToList());
+    public Task<IReadOnlyList<InstalledSoftware>> GetInstalledSoftwareAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult<IReadOnlyList<InstalledSoftware>>(Items.ToList());
+    }
 }
 
 public sealed class WingetUpdaterTests
@@ -158,22 +174,82 @@ public sealed class PatchCoordinatorTests
             new InstalledSoftware("VLC media player", "VideoLAN", "3.0.18", null, null, "t", false),
         ]);
         var coord = new PatchCoordinator(new WingetPackageUpdater(runner, "winget.exe"), new MutableInventory(), matcher, Clock);
-        var reports = await coord.PatchAllAsync(targets, null, Ct);
+        var reports = await coord.PatchAllAsync(targets, null, Ct, Ct);
         Assert.Equal(2, reports.Count);
         Assert.Equal(PatchResult.Failed, reports[0].Outcome.Result);
         Assert.Equal(PatchResult.AlreadyLatest, reports[1].Outcome.Result);
         Assert.Equal(2, order.Count);
     }
 
+    private static readonly InstalledSoftware Vlc = new("VLC media player", "VideoLAN", "3.0.18", null, null, "t", false);
+
     [Fact]
-    public async Task Cancelled_batch_does_not_run()
+    public async Task Skip_remaining_lets_current_package_finish()
+    {
+        using var stop = new CancellationTokenSource();
+        var inv = new MutableInventory(Zip("23.01"), Vlc);
+        var updater = new FakeUpdater((_, ct) =>
+        {
+            stop.Cancel();
+            Assert.False(ct.IsCancellationRequested); // gói đang chạy không bị dừng
+            inv.Items[0] = Zip("24.09");
+            return new PatchOutcome(PatchResult.Succeeded, 0, "ok");
+        });
+        var matcher = new SoftwareMatcher(Catalog);
+        var reports = await new PatchCoordinator(updater, inv, matcher, Clock).PatchAllAsync(matcher.Match([Zip("23.01"), Vlc]), null, stop.Token, Ct);
+        Assert.Equal([PatchResult.Succeeded, PatchResult.Cancelled], reports.Select(r => r.Outcome.Result));
+        Assert.Equal("24.09", reports[0].VerifiedVersion);
+        Assert.Single(updater.Ids);
+    }
+
+    [Fact]
+    public async Task Abort_stops_current_package_and_still_reports_every_target()
+    {
+        using var abort = new CancellationTokenSource();
+        var updater = new FakeUpdater((_, ct) =>
+        {
+            abort.Cancel();
+            ct.ThrowIfCancellationRequested();
+            throw new InvalidOperationException("token dừng ngay phải tới được gói đang chạy");
+        });
+        var matcher = new SoftwareMatcher(Catalog);
+        var reports = await new PatchCoordinator(updater, new MutableInventory(), matcher, Clock)
+            .PatchAllAsync(matcher.Match([Zip("23.01"), Vlc]), null, Ct, abort.Token);
+        Assert.Equal([PatchResult.Cancelled, PatchResult.Cancelled], reports.Select(r => r.Outcome.Result));
+        Assert.Contains("dở dang", reports[0].Outcome.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("dở dang", reports[1].Outcome.Message, StringComparison.Ordinal);
+        Assert.Single(updater.Ids);
+    }
+
+    [Fact]
+    public async Task Abort_after_installer_finished_keeps_the_verified_result()
+    {
+        using var abort = new CancellationTokenSource();
+        var inv = new MutableInventory(Zip("23.01"));
+        var updater = new FakeUpdater((_, _) =>
+        {
+            inv.Items[0] = Zip("24.09");
+            abort.Cancel();
+            return new PatchOutcome(PatchResult.Succeeded, 0, "ok");
+        });
+        var matcher = new SoftwareMatcher(Catalog);
+        var reports = await new PatchCoordinator(updater, inv, matcher, Clock).PatchAllAsync(matcher.Match([Zip("23.01")]), null, Ct, abort.Token);
+        var r = Assert.Single(reports);
+        Assert.Equal(PatchResult.Succeeded, r.Outcome.Result);
+        Assert.Equal("24.09", r.VerifiedVersion);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Cancelled_batch_does_not_run(bool skipRemainingOnly)
     {
         using var cts = new CancellationTokenSource();
         await cts.CancelAsync();
         var runner = new FakeRunner((_, _) => new ProcessRunResult(0, "", false));
         var matcher = new SoftwareMatcher(Catalog);
         var coord = new PatchCoordinator(new WingetPackageUpdater(runner, "winget.exe"), new MutableInventory(), matcher, Clock);
-        var reports = await coord.PatchAllAsync(matcher.Match([Zip("23.01")]), null, cts.Token);
+        var reports = await coord.PatchAllAsync(matcher.Match([Zip("23.01")]), null, skipRemainingOnly ? cts.Token : Ct, skipRemainingOnly ? Ct : cts.Token);
         Assert.Equal(PatchResult.Cancelled, Assert.Single(reports).Outcome.Result);
         Assert.Empty(runner.Calls);
     }
