@@ -1,6 +1,13 @@
 # Changelog
 
-## [Unreleased]
+## [1.0.0] – 2026-12-24
+
+### Phát hành công khai (2026-12-24)
+- **Mã nguồn mở theo giấy phép MIT.** Thêm `LICENSE`, `THIRD-PARTY-NOTICES.txt` (đi kèm cả bản ZIP và bộ cài), `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, mẫu issue/pull request, README tiếng Anh, trang giới thiệu (`site/`).
+- **Giao diện**: cột "Rủi ro" ở màn hình Tiến trình không còn bị cắt mất điểm ("Nghiêm trọng (105)"); cột Loại/PID rút gọn bằng dấu … và có chú giải; thanh cuộn tối thay cho thanh cuộn trắng; thêm biểu tượng ứng dụng.
+- **Bộ cài**: cài và gỡ im lặng không còn chờ hộp thoại; hiện giấy phép khi cài.
+- **Tự động hóa**: GitHub Actions build + test mỗi lần đẩy mã; đẩy tag `v*` thì dựng ZIP + bộ cài, thử cài/gỡ trên máy ảo, tính SHA-256, chứng thực nguồn gốc và tạo bản phát hành.
+- **Ảnh màn hình** tạo từ dữ liệu hư cấu (`DemoScreenshots`, opt-in), không chụp máy thật.
 
 ### Tài liệu người dùng, sửa nút hủy vá (2026-12-24)
 - **Tài liệu**: [giới thiệu phần mềm](docs/gioi-thieu-san-pham.md) và [hướng dẫn sử dụng](docs/huong-dan-su-dung.md), kèm bản Word `docs/SentinelLite-Gioi-thieu.docx`, `docs/SentinelLite-Huong-dan-su-dung.docx`. Bản Word được tạo từ bản Markdown.

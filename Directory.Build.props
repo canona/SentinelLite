@@ -12,7 +12,8 @@
     <Version>1.0.0</Version>
     <Company>SentinelLite</Company>
     <Product>SentinelLite</Product>
-    <Copyright>SentinelLite</Copyright>
+    <Copyright>Copyright (c) 2026 Cao Nguyen. MIT License.</Copyright>
+    <RepositoryUrl>https://github.com/canona/SentinelLite</RepositoryUrl>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
 </Project>

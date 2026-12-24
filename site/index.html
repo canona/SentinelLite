@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SentinelLite – Kiểm tra bảo mật máy tính Windows, bằng tiếng Việt</title>
+<meta name="description" content="Phần mềm miễn phí, mã nguồn mở: xem cái gì đang chạy ngầm, phần mềm nào có lỗ hổng, cấu hình Windows nào còn yếu và cổng mạng nào đang mở.">
+<link rel="canonical" href="https://canona.github.io/SentinelLite/">
+<link rel="icon" type="image/png" href="images/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:url" content="https://canona.github.io/SentinelLite/">
+<meta property="og:title" content="SentinelLite – Kiểm tra bảo mật máy tính Windows">
+<meta property="og:description" content="Miễn phí, mã nguồn mở, giao diện tiếng Việt.">
+<meta property="og:image" content="https://canona.github.io/SentinelLite/images/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f1720">
+<style>
+:root{--bg:#0f1720;--surface:#17212b;--line:#2c3a48;--text:#e6edf3;--muted:#a3b0bd;--accent:#3aa0e0;--warn:#e3a33b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:dark}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.65 "Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:#6bbcf0}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header.wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-top:18px;padding-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;margin-right:auto}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+nav a{color:var(--muted);text-decoration:none}
+nav a:hover{color:var(--text);text-decoration:underline}
+h1{font-size:clamp(32px,5.4vw,52px);line-height:1.15;letter-spacing:-.02em;margin:44px 0 16px;max-width:24ch;text-wrap:balance}
+h2{font-size:clamp(23px,3vw,30px);line-height:1.25;margin:0 0 12px;text-wrap:balance}
+.lead{font-size:20px;color:var(--muted);max-width:60ch;margin:0 0 26px}
+.btn{display:inline-block;background:var(--accent);color:#0b1118;font-weight:600;text-decoration:none;padding:12px 24px;border-radius:8px}
+.btn:hover{background:#5bb4ec}
+.req{color:var(--muted);font-size:15px;margin:14px 0 36px}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px}
+figcaption{color:var(--muted);font-size:14px;margin-top:8px}
+section{padding:60px 0 0}
+.row{display:grid;grid-template-columns:5fr 7fr;gap:32px;align-items:center}
+.row p{margin:0;color:var(--muted);max-width:52ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:28px}
+.panel ul,.steps{margin:0;padding-left:22px}
+.panel li+li,.steps li+li{margin-top:8px}
+.note{border-left:3px solid var(--warn);padding-left:16px;margin:22px 0 0;max-width:70ch}
+code{background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font:14px Consolas,"Cascadia Mono",monospace;overflow-wrap:anywhere}
+details{border-top:1px solid var(--line);padding:14px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);margin:8px 0 0;max-width:70ch}
+footer{margin-top:72px;border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:15px}
+@media (max-width:800px){.row{grid-template-columns:1fr;gap:18px}h1{margin-top:28px}section{padding-top:48px}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="brand"><img src="images/icon.png" width="32" height="32" alt="">SentinelLite</div>
+  <nav aria-label="Chính">
+    <a href="#cai-dat">Cài đặt</a>
+    <a href="https://github.com/canona/SentinelLite/blob/main/docs/huong-dan-su-dung.md">Hướng dẫn</a>
+    <a href="https://github.com/canona/SentinelLite">Mã nguồn</a>
+    <a href="https://github.com/canona/SentinelLite/issues/new/choose">Góp ý</a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1>Máy tính Windows của bạn có an toàn không?</h1>
+  <p class="lead">SentinelLite quét máy, chấm điểm bảo mật từ 0 đến 100 và giải thích bằng tiếng Việt vì sao bị trừ điểm. Miễn phí, mã nguồn mở, không cần tài khoản.</p>
+  <a class="btn" href="https://github.com/canona/SentinelLite/releases/latest">Tải SentinelLite</a>
+  <p class="req">Cho Windows 11 và Windows 10 22H2, bản 64 bit. Cần .NET 10 Desktop Runtime.</p>
+  <figure>
+    <img src="images/dashboard.png" width="2040" height="1200" alt="Màn hình tổng quan: điểm bảo mật 61 trên 100, một cảnh báo khẩn cấp và bốn thẻ tóm tắt">
+    <figcaption>Các ảnh trên trang này dùng dữ liệu mẫu.</figcaption>
+  </figure>
+
+  <section class="row">
+    <div><h2>Biết cái gì đang chạy ngầm</h2>
+    <p>Mỗi tiến trình, dịch vụ, tác vụ lập lịch và mục khởi động đều được kiểm tra chữ ký số. Mục đáng ngờ có kèm lý do cụ thể, ví dụ một file tên svchost.exe nhưng nằm sai thư mục.</p></div>
+    <figure><img loading="lazy" src="images/tien-trinh.png" width="2040" height="1200" alt="Danh sách tiến trình, bên phải là ba lý do khiến một tiến trình bị chấm rủi ro nghiêm trọng"></figure>
+  </section>
+  <section class="row">
+    <div><h2>Tìm phần mềm có lỗ hổng và vá</h2>
+    <p>SentinelLite so phiên bản của 32 phần mềm phổ biến như Chrome, WinRAR, Zoom, UltraViewer hay Zalo với cơ sở dữ liệu lỗ hổng NVD. Phần lớn có thể cập nhật ngay trong ứng dụng qua winget. Cùng màn hình này còn có 8 mục kiểm tra cấu hình Windows.</p></div>
+    <figure><img loading="lazy" src="images/lo-hong.png" width="2040" height="1200" alt="Bảng lỗ hổng đã xác nhận với nút Vá ngay, và bảng cấu hình bảo mật Windows"></figure>
+  </section>
+  <section class="row">
+    <div><h2>Xem máy đang kết nối tới đâu</h2>
+    <p>Danh sách cổng đang mở và kết nối mạng, kèm tên chương trình. Bạn được cảnh báo khi một chương trình chưa ký số kết nối ra Internet.</p></div>
+    <figure><img loading="lazy" src="images/cong-mang.png" width="2040" height="1200" alt="Bảng cổng mạng và kết nối, hai dòng có cảnh báo"></figure>
+  </section>
+
+  <section>
+    <div class="panel">
+      <h2>SentinelLite không làm gì?</h2>
+      <ul>
+        <li><strong>Không phải phần mềm diệt virus.</strong> Hãy tiếp tục bật Microsoft Defender hoặc phần mềm diệt virus của bạn.</li>
+        <li>Không tự ý thay đổi máy. Mọi thao tác đều hỏi bạn trước, và thay đổi cấu hình có thể hoàn tác.</li>
+        <li>Không chạy nền khi đã đóng, không tự khởi động cùng Windows.</li>
+        <li>Không thu thập số liệu sử dụng. Để tra lỗ hổng, ứng dụng gửi tới NVD tên của các phần mềm trên máy có trong danh mục, không kèm phiên bản.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="cai-dat">
+    <h2>Cài đặt</h2>
+    <ol class="steps">
+      <li>Cài <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 Desktop Runtime x64</a> của Microsoft, nếu máy chưa có.</li>
+      <li>Vào <a href="https://github.com/canona/SentinelLite/releases/latest">trang tải về</a>, chọn file có đuôi <code>setup.exe</code>. Nếu không muốn cài, chọn file <code>portable.zip</code>, giải nén rồi chạy <code>SentinelLite.App.exe</code>.</li>
+      <li>Mở SentinelLite. Lần quét đầu mất khoảng 15–30 giây.</li>
+    </ol>
+    <p class="note">Windows SmartScreen sẽ cảnh báo vì file chưa được ký số. Chỉ tải từ trang GitHub của dự án; bạn có thể so mã SHA-256 của file với <code>SHA256SUMS.txt</code> đăng cùng chỗ.</p>
+  </section>
+
+  <section>
+    <h2>Câu hỏi thường gặp</h2>
+    <details><summary>Chương trình tôi tin tưởng lại bị điểm rủi ro cao?</summary><p>Điểm dựa trên dấu hiệu kỹ thuật, như không có chữ ký số hay chạy từ thư mục AppData, mà nhiều phần mềm hợp pháp cũng có. Hãy đọc phần “Lý do chấm điểm”. Nếu chắc chắn an toàn, bấm “Thêm whitelist”.</p></details>
+    <details><summary>Phần mềm tôi dùng không có trong danh mục 32 phần mềm?</summary><p>Nó vẫn được liệt kê và vẫn được kiểm tra khi chạy ngầm, nhưng SentinelLite không kết luận về lỗ hổng của nó. Bạn có thể đề xuất thêm vào danh mục trên GitHub.</p></details>
+    <details><summary>Tôi có xem được mã nguồn không?</summary><p>Có. Toàn bộ mã nguồn công khai trên GitHub theo giấy phép MIT: bạn được tự do dùng, sửa và chia sẻ lại.</p></details>
+  </section>
+</main>
+<footer><div class="wrap">SentinelLite phát hành theo giấy phép MIT. This product uses the NVD API but is not endorsed or certified by the NVD.</div></footer>
+</body>
+</html>

@@ -6,6 +6,7 @@
     <RootNamespace>SentinelLite.App</RootNamespace>
     <AssemblyName>SentinelLite.App</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <!-- Main tự viết trong Program.cs: rẽ nhánh elevated-action trước khi khởi tạo WPF/DI/mutex. -->
     <StartupObject>SentinelLite.App.Program</StartupObject>
     <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
@@ -30,6 +31,9 @@
     <Content Include="..\..\catalog\product-catalog.json" Link="catalog\product-catalog.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <!-- Giấy phép đi kèm bản phát hành (ZIP và bộ cài). -->
+    <None Include="..\..\LICENSE" Link="LICENSE.txt" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="SentinelLite.Tests" />

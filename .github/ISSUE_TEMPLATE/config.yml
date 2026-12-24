@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Báo lỗ hổng bảo mật (riêng tư) / Report a vulnerability privately
+    url: https://github.com/canona/SentinelLite/security/advisories/new
+    about: Đừng mở issue công khai cho lỗ hổng bảo mật.
+  - name: Hướng dẫn sử dụng / User guide
+    url: https://github.com/canona/SentinelLite/blob/main/docs/huong-dan-su-dung.md
+    about: Cài đặt, đọc kết quả, xử lý sự cố, câu hỏi thường gặp.

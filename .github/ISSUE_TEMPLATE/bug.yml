@@ -1,0 +1,38 @@
+name: Báo lỗi / Bug report
+description: Ứng dụng chạy sai, bị treo hoặc hiện kết quả không đúng
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cảm ơn bạn đã báo lỗi! Bạn viết tiếng Việt hay tiếng Anh đều được.
+        **Đừng dán nguyên báo cáo quét hoặc log chưa xem lại**: chúng chứa danh sách phần mềm, tiến trình và đường dẫn trên máy bạn.
+        Nếu là lỗ hổng bảo mật của chính SentinelLite, hãy [báo riêng tư](https://github.com/canona/SentinelLite/security/advisories/new) thay vì mở issue.
+  - type: textarea
+    id: what
+    attributes:
+      label: Chuyện gì xảy ra? / What happened?
+      description: Bạn đã làm gì, thấy gì, và mong đợi điều gì?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Phiên bản SentinelLite / Version
+      placeholder: 1.0.0 (bộ cài hay bản portable)
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Phiên bản Windows / Windows version
+      description: Bấm Windows + R, gõ winver
+      placeholder: Windows 11 25H2
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log (nếu có)
+      description: Cài đặt → Mở thư mục log. Chỉ dán vài dòng quanh thời điểm lỗi và xóa thông tin riêng tư.
+      render: text

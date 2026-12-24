@@ -41,11 +41,11 @@
     <DataGrid Grid.Row="2" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" AutomationProperties.Name="Danh sách tiến trình, dịch vụ và mục khởi động">
       <DataGrid.Columns>
         <DataGridTextColumn Header="Tên" Binding="{Binding Name}" Width="2*" ElementStyle="{StaticResource EllipsisCell}" />
-        <DataGridTextColumn Header="Loại" Binding="{Binding KindText}" Width="110" />
-        <DataGridTextColumn Header="PID" Binding="{Binding PidText}" Width="80" />
+        <DataGridTextColumn Header="Loại" Binding="{Binding KindText}" Width="110" ElementStyle="{StaticResource EllipsisCell}" />
+        <DataGridTextColumn Header="PID" Binding="{Binding PidText}" Width="80" ElementStyle="{StaticResource EllipsisCell}" />
         <DataGridTextColumn Header="Đường dẫn" Binding="{Binding Path}" Width="3*" ElementStyle="{StaticResource EllipsisCell}" />
         <DataGridTextColumn Header="Chữ ký" Binding="{Binding SignatureText}" Width="2*" ElementStyle="{StaticResource EllipsisCell}" />
-        <DataGridTemplateColumn Header="Rủi ro" Width="120" SortMemberPath="Score">
+        <DataGridTemplateColumn Header="Rủi ro" Width="150" SortMemberPath="Score">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate DataType="{x:Type vm:ProcessRow}">
               <StackPanel Orientation="Horizontal">

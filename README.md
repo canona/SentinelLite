@@ -1,55 +1,91 @@
+<div align="center">
+
+<img src="docs/images/icon.png" width="96" alt="">
+
 # SentinelLite
 
-Ứng dụng desktop Windows (WPF, .NET 10) giúp cá nhân và quản trị viên IT **kiểm tra một máy Windows của chính mình**:
-theo dõi dịch vụ, tiến trình và cơ chế chạy ngầm (persistence); rà phần mềm có lỗ hổng (CVE) và cấu hình bảo mật;
-giám sát cổng mạng; đồng bộ cảnh báo từ CISA KEV / NVD; vá lỗi có xác nhận, sao lưu và hoàn tác; xuất báo cáo JSON/HTML.
+**Kiểm tra bảo mật máy tính Windows của bạn, bằng tiếng Việt.**
+Cái gì đang chạy ngầm, phần mềm nào có lỗ hổng, cấu hình nào còn yếu, cổng mạng nào đang mở.
 
-> **Trạng thái:** 1.0.0, đã xong 5/5 giai đoạn. Kết quả nghiệm thu từng tiêu chí (đạt / chưa đạt / chưa đo) và các vấn đề còn mở: [docs/acceptance-report.md](docs/acceptance-report.md).
+[![CI](https://github.com/canona/SentinelLite/actions/workflows/ci.yml/badge.svg)](https://github.com/canona/SentinelLite/actions/workflows/ci.yml)
+[![Bản mới nhất](https://img.shields.io/github/v/release/canona/SentinelLite?label=b%E1%BA%A3n%20m%E1%BB%9Bi%20nh%E1%BA%A5t)](https://github.com/canona/SentinelLite/releases/latest)
+[![Giấy phép MIT](https://img.shields.io/badge/gi%E1%BA%A5y%20ph%C3%A9p-MIT-blue)](LICENSE)
 
-## Giới hạn (đọc trước khi dùng)
-- **Không phải antivirus/EDR.** Không có kernel driver, không chặn tiến trình theo thời gian thực, không thay thế Windows Defender.
-- Chỉ quét **máy cục bộ**. Không quét nhiều máy, không chạy nền khi đã đóng, không tự khởi động cùng Windows.
-- Điểm rủi ro là **gợi ý ưu tiên kiểm tra**, không phải kết luận mã độc. Cache chữ ký không có nghĩa "an toàn vĩnh viễn".
-- CVE chỉ được kết luận cho phần mềm khớp catalog đã kiểm chứng (mức Confirmed). Mức Probable cần bạn tự xác minh.
-- Không telemetry, không tài khoản. App chỉ kết nối tới CISA KEV, NVD API, feed NCSC do bạn cấu hình, nguồn winget/Windows Update khi bạn bấm cập nhật, và trang tải chính thức khi bạn bấm. (OSV.dev chỉ dùng cho sản phẩm có ecosystem OSV trong catalog – hiện chưa có, xem D6.)
-- Hỗ trợ Windows 11 x64 và Windows 10 22H2 x64. Không hỗ trợ Windows Server.
+[**Tải về**](https://github.com/canona/SentinelLite/releases/latest) · [Hướng dẫn sử dụng](docs/huong-dan-su-dung.md) · [Báo lỗi, góp ý](https://github.com/canona/SentinelLite/issues) · [English](README.en.md)
 
-## Yêu cầu
-- .NET 10 Desktop Runtime x64 (installer kiểm tra và hướng dẫn cài).
-- Để build: .NET SDK 10.0.405+ (ghim trong `global.json`).
+</div>
 
-## Cài đặt
-- **Portable**: giải nén `SentinelLite-1.0.0-win-x64-portable.zip`, chạy `SentinelLite.App.exe`. Cần cài sẵn .NET 10 Desktop Runtime x64 (tải tại https://dotnet.microsoft.com/download/dotnet/10.0).
-- **Installer**: `SentinelLite-1.0.0-win-x64-setup.exe` (Inno Setup) kiểm tra .NET 10 Desktop Runtime và hướng dẫn cài nếu thiếu; khi gỡ cài đặt xóa rule tường lửa `SentinelLite-BlockRDP-External`. Dữ liệu trong `%LocalAppData%\SentinelLite\` không bị xóa.
-- Bản build **chưa ký số** nên Windows SmartScreen sẽ cảnh báo "Unknown publisher". Ký số bằng chứng thư code-signing hợp lệ là bước phát hành riêng.
+![Màn hình tổng quan với điểm bảo mật, cảnh báo khẩn cấp và bốn thẻ tóm tắt](docs/images/dashboard.png)
 
-## Build, test, đóng gói
+<sub>Ảnh trong trang này dùng dữ liệu mẫu, không phải kết quả quét máy thật.</sub>
+
+## SentinelLite làm được gì?
+
+- **Chấm điểm bảo mật 0–100** và giải thích từng khoản bị trừ.
+- **Soi những gì chạy ngầm:** tiến trình, dịch vụ, tác vụ lập lịch, mục khởi động cùng máy. Mỗi mục được kiểm tra chữ ký số và ghi rõ vì sao bị coi là rủi ro.
+- **Tìm phần mềm có lỗ hổng (CVE):** so chính xác phiên bản đang cài với cơ sở dữ liệu NVD cho [32 phần mềm phổ biến](docs/gioi-thieu-san-pham.md#33-lỗ-hổng--bảo-mật) như Chrome, Firefox, WinRAR, Zoom, UltraViewer, Zalo. Lỗ hổng đang bị khai thác thực tế (CISA KEV) được đưa lên đầu.
+- **Vá ngay qua winget**, rồi đọc lại phiên bản để chắc chắn đã lên bản mới.
+- **Kiểm tra 8 mục cấu hình Windows:** Windows Update, chống mã độc, tường lửa, UAC, SMBv1, Remote Desktop, BitLocker, Secure Boot. Có nút khắc phục nhanh và hoàn tác.
+- **Xem cổng mạng và kết nối**, cảnh báo khi chương trình chưa ký số kết nối ra ngoài.
+- **Xuất báo cáo** HTML hoặc JSON.
+
+Mọi thao tác làm thay đổi máy đều hỏi bạn trước.
+
+| Giải thích vì sao một tiến trình đáng ngờ | Lỗ hổng phần mềm và cấu hình Windows |
+|---|---|
+| ![Màn hình tiến trình với lý do chấm điểm](docs/images/tien-trinh.png) | ![Màn hình lỗ hổng và cấu hình bảo mật](docs/images/lo-hong.png) |
+
+## Tải và cài đặt
+
+Cần Windows 11 hoặc Windows 10 22H2, bản 64 bit, và **.NET 10 Desktop Runtime x64** của Microsoft ([trang tải](https://dotnet.microsoft.com/download/dotnet/10.0), hoặc `winget install Microsoft.DotNet.DesktopRuntime.10`).
+
+Vào [trang tải về](https://github.com/canona/SentinelLite/releases/latest), chọn một trong hai:
+
+- **Bộ cài** `…-setup.exe`: cài như phần mềm thông thường, tự báo nếu thiếu .NET.
+- **Portable** `…-portable.zip`: giải nén rồi chạy `SentinelLite.App.exe`.
+
+> [!IMPORTANT]
+> Bản phát hành **chưa được ký số**, nên Windows SmartScreen sẽ cảnh báo "Unknown publisher". Hãy chỉ tải từ trang Releases của repo này.
+> Bạn có thể tự kiểm tra file: so mã SHA-256 với `SHA256SUMS.txt`, hoặc xác minh file được dựng từ chính mã nguồn này bằng
+> `gh attestation verify <file> --repo canona/SentinelLite`.
+
+## Giới hạn cần biết
+
+- **Không phải phần mềm diệt virus.** SentinelLite không chặn mã độc theo thời gian thực và không thay Microsoft Defender.
+- Điểm rủi ro là gợi ý để bạn kiểm tra, không phải kết luận "có mã độc".
+- Chỉ kết luận về lỗ hổng của phần mềm có trong danh mục đã kiểm chứng.
+- Chỉ quét máy đang dùng, không chạy nền khi đã đóng, không tự khởi động cùng Windows. Không hỗ trợ Windows Server.
+
+## Quyền riêng tư
+
+Không tài khoản, không thu thập số liệu sử dụng. Tiến trình, mã băm, dòng lệnh và kết quả quét không rời khỏi máy.
+
+Ứng dụng chỉ kết nối ra ngoài để: tải danh sách CISA KEV; tra NVD bằng tên chuẩn của phần mềm **trên máy có trong danh mục** (không kèm phiên bản); đọc nguồn tin NCSC nếu bạn tự cấu hình; và tới winget, Windows Update hay trang tải chính thức khi bạn bấm.
+
+Báo cáo xuất ra có chứa danh sách phần mềm và tiến trình của máy. Hãy cân nhắc trước khi gửi cho người khác.
+
+## Đóng góp
+
+Bạn không cần biết lập trình để giúp: hãy [báo lỗi hoặc góp ý](https://github.com/canona/SentinelLite/issues/new/choose), nhất là nếu bạn dùng Windows 11. Muốn sửa mã hoặc thêm phần mềm vào danh mục, xem [CONTRIBUTING.md](CONTRIBUTING.md). Lỗ hổng bảo mật xin [báo riêng tư](SECURITY.md).
+
 ```powershell
 dotnet build SentinelLite.slnx
 dotnet test --solution SentinelLite.slnx
-powershell -ExecutionPolicy Bypass -File build\package.ps1   # publish win-x64 + ZIP (+ installer nếu có ISCC.exe của Inno Setup 6)
+powershell -ExecutionPolicy Bypass -File build\package.ps1   # ZIP, và bộ cài nếu có Inno Setup 6
 ```
-Kết quả nằm trong `artifacts\`. Đo RAM: `build\measure-memory.ps1 -Exe artifacts\publish\SentinelLite.App.exe`.
 
-## Sử dụng nhanh
-- **Quét nhanh** (F5): tiến trình, dịch vụ, tác vụ lập lịch, mục khởi động, cấu hình bảo mật, cổng mạng; dùng cache chữ ký. **Quét sâu**: thêm kiểm tra lại toàn bộ chữ ký và đồng bộ dữ liệu CVE mới nhất.
-- Bấm vào điểm ở Dashboard để xem từng khoản trừ. Mọi hành động (kết thúc tiến trình, vô hiệu hóa dịch vụ, khắc phục cấu hình, cập nhật phần mềm) đều hỏi xác nhận; thay đổi cấu hình có thể hoàn tác trong Cài đặt → Sao lưu.
-- NVD API key (tùy chọn) nhập trong Cài đặt, lưu ở Windows Credential Manager.
-
-## Dữ liệu cục bộ
-`%LocalAppData%\SentinelLite\` gồm DB SQLite, log (giữ 7 ngày), `Backups\`, `Reports\`. Báo cáo xuất ra chứa danh mục phần mềm/tiến trình của máy, nên hãy chia sẻ thận trọng.
-
-## Nguồn dữ liệu
-- CISA Known Exploited Vulnerabilities Catalog.
-- NVD API 2.0. *This product uses the NVD API but is not endorsed or certified by the NVD.*
-- NCSC Việt Nam: tắt mặc định, chỉ bật khi bạn nhập URL feed chính thức trong Cài đặt.
+Viết bằng C#, WPF, .NET 10 và SQLite. Cần .NET SDK 10.0.405 trở lên.
 
 ## Tài liệu
-- [docs/gioi-thieu-san-pham.md](docs/gioi-thieu-san-pham.md): giới thiệu phần mềm và các tính năng (cho người dùng) – [bản Word](docs/SentinelLite-Gioi-thieu.docx)
-- [docs/huong-dan-su-dung.md](docs/huong-dan-su-dung.md): hướng dẫn sử dụng chi tiết – [bản Word](docs/SentinelLite-Huong-dan-su-dung.docx)
-- [docs/acceptance-report.md](docs/acceptance-report.md): báo cáo nghiệm thu, số đo hiệu năng
-- [docs/architecture.md](docs/architecture.md): kiến trúc, quyết định kỹ thuật
-- [docs/product-catalog.md](docs/product-catalog.md): cách thêm sản phẩm vào catalog
-- [docs/catalog-verification-report.md](docs/catalog-verification-report.md): bằng chứng kiểm chứng catalog
-- [CLAUDE.md](CLAUDE.md): ràng buộc cốt lõi khi phát triển
-- [CHANGELOG.md](CHANGELOG.md)
+
+| Cho người dùng | Cho người phát triển |
+|---|---|
+| [Giới thiệu các tính năng](docs/gioi-thieu-san-pham.md) ([Word](docs/SentinelLite-Gioi-thieu.docx)) | [Kiến trúc](docs/architecture.md) |
+| [Hướng dẫn sử dụng](docs/huong-dan-su-dung.md) ([Word](docs/SentinelLite-Huong-dan-su-dung.docx)) | [Thêm sản phẩm vào danh mục](docs/product-catalog.md) · [Bằng chứng kiểm chứng](docs/catalog-verification-report.md) |
+| [Lịch sử thay đổi](CHANGELOG.md) | [Báo cáo nghiệm thu, số đo hiệu năng](docs/acceptance-report.md) |
+
+## Giấy phép
+
+[MIT](LICENSE). Thành phần của bên thứ ba: [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+
+Dữ liệu lỗ hổng lấy từ CISA Known Exploited Vulnerabilities Catalog và NVD. *This product uses the NVD API but is not endorsed or certified by the NVD.*

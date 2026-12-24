@@ -16,6 +16,11 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher=SentinelLite
+AppPublisherURL=https://github.com/canona/SentinelLite
+AppSupportURL=https://github.com/canona/SentinelLite/issues
+AppUpdatesURL=https://github.com/canona/SentinelLite/releases
+LicenseFile=..\LICENSE
+SetupIconFile=..\src\SentinelLite.App\Assets\app.ico
 DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
@@ -78,10 +83,11 @@ begin
   Result := True;
   if not HasDesktopRuntime10() then
   begin
-    if MsgBox('SentinelLite cần .NET 10 Desktop Runtime (x64) nhưng máy này chưa có.' + #13#10#13#10 +
+    // Cài im lặng (/VERYSILENT /SUPPRESSMSGBOXES) không ai trả lời hộp thoại: mặc định No = tiếp tục cài.
+    if SuppressibleMsgBox('SentinelLite cần .NET 10 Desktop Runtime (x64) nhưng máy này chưa có.' + #13#10#13#10 +
               'Bấm Yes để mở trang tải chính thức của Microsoft (' + RuntimeUrl + '), cài "Desktop Runtime x64" rồi chạy lại trình cài đặt này.' + #13#10 +
               'Bấm No để vẫn tiếp tục cài (ứng dụng sẽ không chạy cho tới khi có runtime).',
-              mbConfirmation, MB_YESNO) = IDYES then
+              mbConfirmation, MB_YESNO, IDNO) = IDYES then
     begin
       ShellExec('open', RuntimeUrl, '', '', SW_SHOWNORMAL, ewNoWait, ErrorCode);
       Result := False;
@@ -91,8 +97,9 @@ end;
 
 function InitializeUninstall(): Boolean;
 begin
-  Result := MsgBox('Gỡ SentinelLite sẽ xóa rule tường lửa "SentinelLite-BlockRDP-External" và khóa HKLM\SOFTWARE\SentinelLite (gồm bản sao lưu cấu hình).' + #13#10 +
+  // Gỡ im lặng: không hiện hộp thoại (nếu không trình gỡ sẽ treo chờ trả lời).
+  Result := UninstallSilent or (MsgBox('Gỡ SentinelLite sẽ xóa rule tường lửa "SentinelLite-BlockRDP-External" và khóa HKLM\SOFTWARE\SentinelLite (gồm bản sao lưu cấu hình).' + #13#10 +
                    'Các thay đổi đã áp dụng như tắt SMBv1 hay bật UAC sẽ được GIỮ NGUYÊN; nếu muốn khôi phục, hãy bấm Hoàn tác trong Cài đặt trước khi gỡ.' + #13#10 +
                    'Dữ liệu trong %LocalAppData%\SentinelLite (CSDL, log, báo cáo) không bị xóa.' + #13#10#13#10 + 'Tiếp tục gỡ?',
-                   mbConfirmation, MB_YESNO) = IDYES;
+                   mbConfirmation, MB_YESNO) = IDYES);
 end;

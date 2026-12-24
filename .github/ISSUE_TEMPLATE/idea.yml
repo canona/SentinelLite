@@ -1,0 +1,15 @@
+name: Góp ý, thêm phần mềm vào danh mục / Feature request
+description: Đề xuất tính năng, hoặc phần mềm bạn muốn SentinelLite kiểm tra lỗ hổng
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Bạn muốn SentinelLite làm được gì? / What would you like?
+      description: Nếu muốn thêm phần mềm vào danh mục, ghi tên và trang chủ chính thức.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Việc đó giúp gì cho bạn? / Why does it matter?
