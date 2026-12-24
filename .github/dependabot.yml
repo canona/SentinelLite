@@ -7,6 +7,12 @@ updates:
     groups:
       nuget:
         patterns: ['*']
+    # Giữ gói theo .NET 10 LTS: lên bản chính (vd 11.x) là quyết định riêng, không tự đề xuất.
+    ignore:
+      - dependency-name: 'Microsoft.*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'System.*'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
