@@ -17,7 +17,7 @@ Trạng thái: **Đạt** (đã chạy kiểm chứng) · **Đạt (fake)** (ki�
 | Tiêu chí | Kết quả | Bằng chứng |
 |---|---|---|
 | Build sạch không warning | **Đạt** | `dotnet build SentinelLite.slnx` → 0 Warning(s), 0 Error(s) (warnings as errors, analyzers latest-recommended) |
-| Chạy toàn bộ test, báo số thật | **Đạt** | `dotnet test --solution SentinelLite.slnx` → 565 test: 561 đạt, 0 trượt, 4 bỏ qua (tích hợp) – §9 |
+| Chạy toàn bộ test, báo số thật | **Đạt** | `dotnet test --solution SentinelLite.slnx` → 566 test: 561 đạt, 0 trượt, 5 bỏ qua (4 tích hợp, 1 bộ tạo ảnh màn hình) – §9. Cùng kết quả trên máy ảo GitHub Actions (Windows Server 2025) |
 | Test tích hợp chỉ chạy khi opt-in | **Đạt** | 4 test `Integration/*` bỏ qua trừ khi `SENTINELLITE_INTEGRATION=1`; cả 4 chỉ đọc |
 | Không chạy kill/disable/hardening/patch trên máy thật | **Đạt** | Các hành động này chỉ được test bằng runner/registry/firewall/elevator giả (`Hardening/`, `Patching/`, `Elevation/`). Khi chạy thử app không bấm hành động nào. |
 | Unit test: risk scoring, catalog/CPE + mức tin cậy, parse KEV/NVD bằng dữ liệu mẫu, mask secret, điểm bảo mật, whitelist mất hiệu lực khi đổi hash | **Đạt** | `Core/RiskEngineTests`, `Vulnerabilities/*`, `ThreatIntel/*` (`TestData/nvd-page-synthetic.json`, KEV mẫu), `Core/SecretMaskerTests`, `Core/SecurityScoreTests`, `Core/WhitelistMatcherTests` |
@@ -122,14 +122,14 @@ Cách đo:
 | Tiêu chí | Kết quả | Bằng chứng |
 |---|---|---|
 | Framework-dependent win-x64 | Đạt | `dotnet publish … -c Release -r win-x64 --self-contained false` → `artifacts/publish` (27 file, 4,6 MB) |
-| Portable ZIP | Đạt | `build/package.ps1` → `artifacts/SentinelLite-1.0.0-win-x64-portable.zip` (2,2 MB, SHA-256 `69CA1134E95995B4881B1B04D82C07EEDD73A144B37BAA85B8A459FEB927DDD2`) |
-| Installer Inno Setup | **Script đủ, chưa build** | Máy dev không có `ISCC.exe`. Script [installer/SentinelLite.iss](../installer/SentinelLite.iss): kiểm tra .NET 10 Desktop Runtime x64 (hướng dẫn mở trang tải của Microsoft), gỡ rule `SentinelLite-BlockRDP-External` và khóa `HKLM\SOFTWARE\SentinelLite` khi gỡ cài đặt. Build: cài Inno Setup 6 rồi chạy `build\package.ps1` hoặc `ISCC.exe installer\SentinelLite.iss` |
+| Portable ZIP | Đạt | `build/package.ps1` → `SentinelLite-1.0.0-win-x64-portable.zip` (2,3 MB). Bản phát hành do GitHub Actions dựng; SHA-256 trong `SHA256SUMS.txt` ở trang Releases |
+| Installer Inno Setup | **Đạt** (trên máy ảo) | `.github/workflows/release.yml` dựng bằng Inno Setup 6.7.1 (3,7 MB), rồi `build/test-installer.ps1` cài im lặng, kiểm tra file/lối tắt/mục gỡ, gỡ im lặng và kiểm tra đã sạch. **Chưa kiểm tra**: các hộp thoại khi cài bằng tay, nhánh thiếu .NET Runtime, việc xóa rule tường lửa khi gỡ, cài trên Windows 10/11 |
 | Ký số | Chưa ký (đúng yêu cầu) | Bản build chưa ký nên SmartScreen sẽ cảnh báo. Ký số bằng chứng thư code-signing hợp lệ là bước phát hành riêng; không tự ký bằng chứng thư tự tạo |
 
 ## 9. Kết quả test cuối
 
 - `dotnet build SentinelLite.slnx`: 0 Warning(s), 0 Error(s).
-- `dotnet test --solution SentinelLite.slnx`: **565 test – 561 đạt, 0 trượt, 4 bỏ qua** (4 test tích hợp chỉ chạy khi `SENTINELLITE_INTEGRATION=1`).
+- `dotnet test --solution SentinelLite.slnx`: **566 test – 561 đạt, 0 trượt, 5 bỏ qua** (4 test tích hợp chỉ chạy khi `SENTINELLITE_INTEGRATION=1`; `DemoScreenshots` chỉ chạy khi `SENTINELLITE_SCREENSHOTS` được đặt).
 - Test tích hợp chỉ đọc (Release, opt-in): quét lạnh 17.077 ms (433 file kiểm chữ ký), quét ấm 5.278 ms (431 trúng cache).
 
 Chi tiết thay đổi: [CHANGELOG](../CHANGELOG.md), mục Giai đoạn 5.
@@ -138,5 +138,5 @@ Chi tiết thay đổi: [CHANGELOG](../CHANGELOG.md), mục Giai đoạn 5.
 1. CISA KEV không tải được trên mạng máy dev (HTTP 403 / timeout) – cần kiểm tra trên mạng khác. Đến khi đó, cảnh báo KEV chỉ được kiểm chứng bằng test.
 2. Mọi số đo trên Windows 11: chưa đo (chỉ đo trên Windows 10 22H2).
 3. Quét nhanh trùng lúc đồng bộ NVD chậm hơn 10 s.
-4. Installer chưa được build vì máy dev không có Inno Setup.
+4. Bộ cài mới được thử im lặng trên Windows Server 2025 (máy ảo GitHub Actions), chưa thử cài bằng tay trên Windows 10/11.
 5. Kiểm tra bằng mắt ở 1366×768 / DPI cao: chưa làm.

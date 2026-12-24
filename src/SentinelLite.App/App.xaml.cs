@@ -25,10 +25,18 @@ public partial class App : Application
     private string _logDirectory = string.Empty;
     private DateTime _lastErrorShown = DateTime.MinValue;
 
+    /// <summary>Chỉ nạp tài nguyên giao diện, không khởi động (không mở CSDL, không quét). Dùng cho bộ tạo ảnh màn hình trong test.</summary>
+    internal bool ResourcesOnly { get; init; }
+
     // async void có chủ đích (override sự kiện khởi động): mọi ngoại lệ đi tới DispatcherUnhandledException.
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (ResourcesOnly)
+        {
+            return;
+        }
+
         var paths = new AppPaths();
         try
         {

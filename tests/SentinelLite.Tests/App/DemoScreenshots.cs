@@ -67,7 +67,8 @@ public sealed class DemoScreenshots
     private static void Render(string output)
     {
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
-        var app = new SlApp();
+        // Không đặt cờ này thì app thật sẽ tự khởi động (mở CSDL của người dùng, quét máy) ngay khi dispatcher chạy.
+        var app = new SlApp { ResourcesOnly = true };
         app.InitializeComponent();
 
         var root = Path.Combine(Path.GetTempPath(), "sl-demo-" + Guid.NewGuid().ToString("N"));
