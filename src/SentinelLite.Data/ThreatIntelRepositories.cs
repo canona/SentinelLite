@@ -279,6 +279,14 @@ public sealed class CveMatchRepository(SqliteDatabase db)
             var tx = (SqliteTransaction)await c.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
             await using (tx.ConfigureAwait(false))
             {
+                // Đối chiếu lại (sau khi đồng bộ) thay thế kết quả cũ của cùng lần quét.
+                if (scanRunId is not null)
+                {
+                    await using var del = Db.Cmd(c, "DELETE FROM CveMatches WHERE ScanRunId=$r", ("$r", scanRunId));
+                    del.Transaction = tx;
+                    await del.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+                }
+
                 await using var ins = Db.Cmd(c,
                     "INSERT INTO CveMatches (ScanRunId, ProductId, InstalledVersion, CveId, Confidence, CvssScore, CvssSeverity, InCisaKev, FixedVersionHint, DataAsOfUtc, MatchedUtc) " +
                     "VALUES ($r,$p,$v,$id,$cf,$cs,$sv,$k,$fx,$d,$m)");

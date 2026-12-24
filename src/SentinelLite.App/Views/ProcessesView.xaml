@@ -1,0 +1,142 @@
+<UserControl x:Class="SentinelLite.App.Views.ProcessesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:SentinelLite.App.ViewModels"
+             xmlns:m="clr-namespace:SentinelLite.Core.Model;assembly=SentinelLite.Core"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:ProcessesViewModel}">
+  <Grid Margin="24,20,24,16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" MinWidth="420" />
+      <ColumnDefinition Width="16" />
+      <ColumnDefinition Width="340" />
+    </Grid.ColumnDefinitions>
+
+    <DockPanel Grid.ColumnSpan="3" Margin="0,0,0,12">
+      <TextBox DockPanel.Dock="Right" Width="280" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=200}"
+               AutomationProperties.Name="Tìm theo tên, PID, đường dẫn, người ký" ToolTip="Tìm theo tên, PID, đường dẫn, người ký" />
+      <TextBlock DockPanel.Dock="Right" Text="&#xE721;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{StaticResource TextMutedBrush}" />
+      <TextBlock Text="Dịch vụ &amp; Tiến trình" Style="{StaticResource H1}" Margin="0" VerticalAlignment="Center" />
+    </DockPanel>
+
+    <WrapPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,0,0,12">
+      <RadioButton Style="{StaticResource Chip}" Content="{Binding AllLabel}" GroupName="pf"
+                   IsChecked="{Binding Filter, Converter={StaticResource EnumEquals}, ConverterParameter=All}" />
+      <RadioButton Style="{StaticResource Chip}" Content="{Binding BackgroundLabel}" GroupName="pf"
+                   IsChecked="{Binding Filter, Converter={StaticResource EnumEquals}, ConverterParameter=Background}" />
+      <RadioButton Style="{StaticResource Chip}" Content="{Binding UnverifiedLabel}" GroupName="pf"
+                   IsChecked="{Binding Filter, Converter={StaticResource EnumEquals}, ConverterParameter=Unverified}" />
+      <RadioButton Style="{StaticResource Chip}" Content="{Binding HighRiskLabel}" GroupName="pf"
+                   IsChecked="{Binding Filter, Converter={StaticResource EnumEquals}, ConverterParameter=HighRisk}" />
+      <RadioButton Style="{StaticResource Chip}" Content="{Binding WhitelistLabel}" GroupName="pf"
+                   IsChecked="{Binding Filter, Converter={StaticResource EnumEquals}, ConverterParameter=Whitelisted}" />
+    </WrapPanel>
+
+    <DataGrid Grid.Row="2" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" AutomationProperties.Name="Danh sách tiến trình, dịch vụ và mục khởi động">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="Tên" Binding="{Binding Name}" Width="2*" ElementStyle="{StaticResource EllipsisCell}" />
+        <DataGridTextColumn Header="Loại" Binding="{Binding KindText}" Width="110" />
+        <DataGridTextColumn Header="PID" Binding="{Binding PidText}" Width="80" />
+        <DataGridTextColumn Header="Đường dẫn" Binding="{Binding Path}" Width="3*" ElementStyle="{StaticResource EllipsisCell}" />
+        <DataGridTextColumn Header="Chữ ký" Binding="{Binding SignatureText}" Width="2*" ElementStyle="{StaticResource EllipsisCell}" />
+        <DataGridTemplateColumn Header="Rủi ro" Width="120" SortMemberPath="Score">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate DataType="{x:Type vm:ProcessRow}">
+              <StackPanel Orientation="Horizontal">
+                <Ellipse Width="9" Height="9" Fill="{Binding RiskBrush}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding RiskText}" Foreground="{Binding RiskBrush}" Margin="6,0,0,0" />
+                <TextBlock Text=" ✓" Foreground="{StaticResource SafeBrush}" ToolTip="Đã whitelist"
+                           Visibility="{Binding IsWhitelisted, Converter={StaticResource VisibleWhen}}" />
+              </StackPanel>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+      </DataGrid.Columns>
+    </DataGrid>
+
+    <!-- Bảng chi tiết -->
+    <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource Card}" Padding="0">
+      <Grid>
+        <TextBlock Text="Chọn một dòng để xem chi tiết và lý do chấm điểm." Style="{StaticResource Muted}" Margin="16"
+                   Visibility="{Binding HasSelection, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
+        <DockPanel Visibility="{Binding HasSelection, Converter={StaticResource VisibleWhen}}">
+          <!-- Hành động -->
+          <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="12">
+            <WrapPanel>
+              <Button Content="Kết thúc tiến trình" Style="{StaticResource DangerButton}" Margin="0,0,8,8" Command="{Binding KillCommand}"
+                      IsEnabled="{Binding State.IsIdle}" Visibility="{Binding CanKill, Converter={StaticResource VisibleWhen}}" />
+              <Button Content="Dừng dịch vụ" Margin="0,0,8,8" Command="{Binding StopServiceCommand}" IsEnabled="{Binding State.IsIdle}"
+                      Visibility="{Binding IsService, Converter={StaticResource VisibleWhen}}" />
+              <Button Content="Vô hiệu hóa dịch vụ" Style="{StaticResource DangerButton}" Margin="0,0,8,8" Command="{Binding DisableServiceCommand}"
+                      IsEnabled="{Binding State.IsIdle}" Visibility="{Binding IsService, Converter={StaticResource VisibleWhen}}" />
+              <Button Content="Thêm whitelist" Margin="0,0,8,8" Command="{Binding WhitelistCommand}" IsEnabled="{Binding State.IsIdle}"
+                      Visibility="{Binding CanWhitelist, Converter={StaticResource VisibleWhen}}" />
+            </WrapPanel>
+          </Border>
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="16">
+              <TextBlock Text="{Binding Selected.Name}" Style="{StaticResource H2}" FontSize="16" />
+              <Border CornerRadius="4" Padding="8,4" HorizontalAlignment="Left" Background="{StaticResource SurfaceAltBrush}" Margin="0,0,0,12">
+                <TextBlock Foreground="{Binding Selected.RiskBrush}" FontWeight="SemiBold">
+                  <Run Text="Rủi ro: " /><Run Text="{Binding Selected.RiskText, Mode=OneWay}" />
+                </TextBlock>
+              </Border>
+
+              <!-- Nhiều phiên bản cùng file -->
+              <StackPanel Visibility="{Binding IsMultiInstance, Converter={StaticResource VisibleWhen}}" Margin="0,0,0,12">
+                <TextBlock Text="Các phiên bản đang chạy (chọn để thao tác):" Style="{StaticResource Muted}" Margin="0,0,0,4" />
+                <ListBox ItemsSource="{Binding Selected.Instances}" SelectedItem="{Binding SelectedInstance}" MaxHeight="120"
+                         Background="{StaticResource SurfaceAltBrush}" Foreground="{StaticResource TextBrush}" BorderBrush="{StaticResource BorderBrush}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type m:Finding}">
+                      <TextBlock>
+                        <Run Text="PID " /><Run Text="{Binding Item.ProcessId, Mode=OneWay}" />
+                        <Run Text=" · " /><Run Text="{Binding Item.RunAs, Mode=OneWay}" />
+                      </TextBlock>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </StackPanel>
+
+              <TextBlock Text="Lý do chấm điểm" Style="{StaticResource H2}" FontSize="13" />
+              <TextBlock Text="Không có dấu hiệu rủi ro." Style="{StaticResource Muted}"
+                         Visibility="{Binding SelectedInstance.Risk.Reasons, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
+              <ItemsControl ItemsSource="{Binding SelectedInstance.Risk.Reasons}" Focusable="False" Margin="0,0,0,8">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type m:RiskReason}">
+                    <DockPanel Margin="0,2">
+                      <TextBlock DockPanel.Dock="Right" Foreground="{StaticResource MediumBrush}" Margin="8,0,0,0">
+                        <Run Text="+" /><Run Text="{Binding Points, Mode=OneWay}" />
+                      </TextBlock>
+                      <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+                    </DockPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Text="Đã giới hạn điểm vì là file hệ thống tin cậy (đúng vị trí, chữ ký hệ điều hành)." Style="{StaticResource Muted}" FontSize="12" Margin="0,0,0,8"
+                         Visibility="{Binding SelectedInstance.Risk.CappedAsTrustedSystem, Converter={StaticResource VisibleWhen}, FallbackValue=Collapsed}" />
+
+              <TextBlock Text="Thông tin" Style="{StaticResource H2}" FontSize="13" Margin="0,8,0,8" />
+              <ItemsControl ItemsSource="{Binding Details}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type vm:DetailLine}">
+                    <StackPanel Margin="0,0,0,8">
+                      <TextBlock Text="{Binding Label}" Style="{StaticResource Muted}" FontSize="12" />
+                      <TextBox Text="{Binding Value, Mode=OneWay}" Style="{StaticResource ReadOnlyText}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

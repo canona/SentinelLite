@@ -1,0 +1,157 @@
+<UserControl x:Class="SentinelLite.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:SentinelLite.App.ViewModels"
+             xmlns:w="clr-namespace:SentinelLite.Core.Whitelisting;assembly=SentinelLite.Core"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel}">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <StackPanel Margin="24,20,24,24" MaxWidth="1100" HorizontalAlignment="Left">
+      <TextBlock Text="Cài đặt" Style="{StaticResource H1}" />
+
+      <!-- Đồng bộ -->
+      <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+        <StackPanel>
+          <TextBlock Text="Dữ liệu cảnh báo" Style="{StaticResource H2}" />
+          <CheckBox Content="Tự đồng bộ khi mở ứng dụng (nếu dữ liệu cũ hơn 12 giờ)" IsChecked="{Binding AutoSync}" />
+          <TextBlock Text="SentinelLite không chạy nền: chỉ đồng bộ khi ứng dụng đang mở hoặc khi bạn bấm Đồng bộ ngay." Style="{StaticResource Muted}" FontSize="12" Margin="0,4,0,0" />
+        </StackPanel>
+      </Border>
+
+      <!-- NVD API key -->
+      <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+        <StackPanel>
+          <TextBlock Text="NVD API key (tùy chọn)" Style="{StaticResource H2}" />
+          <TextBlock Text="{Binding NvdKeyStatus}" Style="{StaticResource Muted}" Margin="0,0,0,8" />
+          <StackPanel Orientation="Horizontal">
+            <PasswordBox x:Name="NvdKey" Width="320" AutomationProperties.Name="NVD API key" />
+            <Button Content="Lưu key" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" Command="{Binding SaveNvdKeyCommand}" CommandParameter="{Binding ElementName=NvdKey}" />
+            <Button Content="Xóa key" Margin="8,0,0,0" Command="{Binding DeleteNvdKeyCommand}" IsEnabled="{Binding HasNvdKey}" />
+          </StackPanel>
+          <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0"
+                     Text="Key được lưu trong Windows Credential Manager của tài khoản này, không lưu dạng văn bản, không ghi vào log hay báo cáo." />
+        </StackPanel>
+      </Border>
+
+      <!-- NCSC -->
+      <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+        <StackPanel>
+          <TextBlock Text="Nguồn tin NCSC Việt Nam" Style="{StaticResource H2}" />
+          <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,0,0,8"
+                     Text="Chưa xác định được feed RSS/Atom chính thức nên mặc định TẮT. Nhập địa chỉ feed (HTTPS) mà bạn tin cậy; để trống để tắt. Dữ liệu feed chỉ được hiển thị, không bao giờ được thực thi." />
+          <StackPanel Orientation="Horizontal">
+            <TextBox Width="460" Text="{Binding NcscUrl, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Địa chỉ feed NCSC" />
+            <Button Content="Lưu" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" Command="{Binding SaveNcscCommand}" />
+          </StackPanel>
+          <TextBlock Text="{Binding NcscMessage}" Foreground="{StaticResource MediumBrush}" TextWrapping="Wrap" Margin="0,6,0,0"
+                     Visibility="{Binding NcscMessage, Converter={StaticResource VisibleWhen}}" />
+        </StackPanel>
+      </Border>
+
+      <!-- Whitelist -->
+      <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+        <StackPanel>
+          <TextBlock Text="Whitelist (file tin cậy)" Style="{StaticResource H2}" />
+          <TextBlock Text="Chưa có file nào trong whitelist." Style="{StaticResource Muted}"
+                     Visibility="{Binding Whitelist, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
+          <DataGrid ItemsSource="{Binding Whitelist}" MaxHeight="260" Visibility="{Binding Whitelist, Converter={StaticResource VisibleWhen}}"
+                    AutomationProperties.Name="Whitelist">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Đường dẫn" Binding="{Binding NormalizedPath}" Width="3*" ElementStyle="{StaticResource EllipsisCell}" />
+              <DataGridTextColumn Header="SHA-256" Binding="{Binding Sha256}" Width="2*" ElementStyle="{StaticResource EllipsisCell}" />
+              <DataGridTextColumn Header="Thêm lúc" Binding="{Binding CreatedUtc, Converter={StaticResource LocalTime}}" Width="130" />
+              <DataGridTemplateColumn Header="" Width="90">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate DataType="{x:Type w:WhitelistEntry}">
+                    <Button Content="Bỏ" Style="{StaticResource SmallButton}" HorizontalAlignment="Left"
+                            Command="{Binding DataContext.RemoveWhitelistCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+            </DataGrid.Columns>
+          </DataGrid>
+        </StackPanel>
+      </Border>
+
+      <!-- Sao lưu -->
+      <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+        <StackPanel>
+          <DockPanel Margin="0,0,0,8">
+            <Button DockPanel.Dock="Right" Content="Mở thư mục sao lưu" Style="{StaticResource SmallButton}" Command="{Binding OpenFolderCommand}" CommandParameter="backups" />
+            <TextBlock Text="Sao lưu &amp; hoàn tác" Style="{StaticResource H2}" Margin="0" VerticalAlignment="Center" />
+          </DockPanel>
+          <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,0,0,8">
+            <Run Text="Thư mục sao lưu: " /><Run Text="{Binding Info.Paths.BackupDirectory, Mode=OneWay}" />
+            <Run Text=" – bản sao lưu gốc của cấu hình Windows nằm ở khu vực chỉ quản trị viên ghi được; hoàn tác cần UAC." />
+          </TextBlock>
+          <TextBlock Text="Chưa có thay đổi nào." Style="{StaticResource Muted}"
+                     Visibility="{Binding Backups, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
+          <DataGrid ItemsSource="{Binding Backups}" MaxHeight="240" Visibility="{Binding Backups, Converter={StaticResource VisibleWhen}}"
+                    AutomationProperties.Name="Lịch sử sao lưu">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Thời điểm" Binding="{Binding Created}" Width="130" />
+              <DataGridTextColumn Header="Thay đổi" Binding="{Binding Name}" Width="3*" ElementStyle="{StaticResource EllipsisCell}" />
+              <DataGridTextColumn Header="Trạng thái" Binding="{Binding Status}" Width="2*" ElementStyle="{StaticResource EllipsisCell}" />
+              <DataGridTemplateColumn Header="" Width="100">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate DataType="{x:Type vm:BackupRow}">
+                    <Button Content="Hoàn tác" Style="{StaticResource SmallButton}" HorizontalAlignment="Left"
+                            Visibility="{Binding IsActive, Converter={StaticResource VisibleWhen}}"
+                            IsEnabled="{Binding DataContext.State.IsIdle, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            Command="{Binding DataContext.UndoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+            </DataGrid.Columns>
+          </DataGrid>
+        </StackPanel>
+      </Border>
+
+      <!-- Dữ liệu cục bộ -->
+      <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+        <StackPanel>
+          <TextBlock Text="Dữ liệu cục bộ" Style="{StaticResource H2}" />
+          <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,8">
+            <Run Text="{Binding Info.Paths.Root, Mode=OneWay}" />
+          </TextBlock>
+          <WrapPanel>
+            <Button Content="Mở thư mục dữ liệu" Margin="0,0,8,8" Command="{Binding OpenFolderCommand}" CommandParameter="root" />
+            <Button Content="Mở thư mục log" Margin="0,0,8,8" Command="{Binding OpenFolderCommand}" CommandParameter="logs" />
+            <Button Content="Mở thư mục báo cáo" Margin="0,0,8,8" Command="{Binding OpenFolderCommand}" CommandParameter="reports" />
+            <Button Content="Xuất báo cáo…" Margin="0,0,8,8" Command="{Binding ExportCommand}" IsEnabled="{Binding State.IsIdle}" />
+            <Button Content="Xóa cache" Style="{StaticResource DangerButton}" Margin="0,0,8,8" Command="{Binding ClearCacheCommand}" IsEnabled="{Binding State.IsIdle}"
+                    ToolTip="Xóa cache chữ ký số và dữ liệu CISA KEV/NVD/NCSC đã tải. Giữ whitelist, lịch sử, sao lưu." />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Lịch sử -->
+      <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+        <StackPanel>
+          <TextBlock Text="Nhật ký hành động (100 gần nhất)" Style="{StaticResource H2}" />
+          <DataGrid ItemsSource="{Binding Audit}" MaxHeight="260" AutomationProperties.Name="Nhật ký hành động">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Thời điểm" Binding="{Binding TimestampUtc, Converter={StaticResource LocalTime}}" Width="130" />
+              <DataGridTextColumn Header="Hành động" Binding="{Binding Action}" Width="150" />
+              <DataGridTextColumn Header="Đối tượng" Binding="{Binding Target}" Width="3*" ElementStyle="{StaticResource EllipsisCell}" />
+              <DataGridTextColumn Header="Kết quả" Binding="{Binding Result}" Width="90" />
+              <DataGridTextColumn Header="UAC" Binding="{Binding Elevated}" Width="55" />
+            </DataGrid.Columns>
+          </DataGrid>
+          <TextBlock Text="Lịch sử cập nhật phần mềm" Style="{StaticResource H2}" Margin="0,12,0,8" />
+          <DataGrid ItemsSource="{Binding PatchHistory}" MaxHeight="220" AutomationProperties.Name="Lịch sử cập nhật">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Bắt đầu" Binding="{Binding StartedUtc, Converter={StaticResource LocalTime}}" Width="130" />
+              <DataGridTextColumn Header="Kênh" Binding="{Binding Channel}" Width="70" />
+              <DataGridTextColumn Header="Gói / KB" Binding="{Binding PackageOrKb}" Width="2*" ElementStyle="{StaticResource EllipsisCell}" />
+              <DataGridTextColumn Header="Từ" Binding="{Binding FromVersion}" Width="100" />
+              <DataGridTextColumn Header="Sau khi cài" Binding="{Binding VerifiedVersion}" Width="100" />
+              <DataGridTextColumn Header="Kết quả" Binding="{Binding Result}" Width="130" />
+            </DataGrid.Columns>
+          </DataGrid>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

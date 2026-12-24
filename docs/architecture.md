@@ -18,6 +18,8 @@ Tài liệu này chốt kiến trúc ở cuối **Giai đoạn 1**, theo đặc 
 | D11 | (Giai đoạn 3) Feed NCSC | Mặc định trống + tắt; người dùng tự nhập URL HTTPS RSS/Atom | Không tìm thấy feed RSS/Atom chính thức ổn định; đặc tả cấm bịa URL. |
 | D12 | (Giai đoạn 3) Nơi lưu backup hardening | Bản đáng tin cậy ở HKLM (admin-only); file trong `Backups\` chỉ là bản sao | Thư mục Backups user ghi được: nếu elevator đọc file đó để khôi phục thì mã độc quyền user có thể sửa file → admin ghi giá trị tùy ý. |
 | D10 | (Giai đoạn 2) Trần điểm cho file Microsoft trong thư mục hệ thống | Trần 10 chỉ áp lên **điểm về file**; CMD_SUSPICIOUS (+30) cộng sau trần (xem §3) | Cả 4 mẫu command-line đáng ngờ của đặc tả đều là binary Microsoft trong System32; nếu trần áp toàn bộ thì luật vô hiệu |
+| D13 | (Giai đoạn 4) Windows 10 cũ hơn 22H2 | Server / không x64 → báo và thoát; build < 19045 → **cảnh báo rồi vẫn chạy** ("ngoài phạm vi đã kiểm thử") | Chặn hẳn máy Windows 10 cũ làm mất công cụ đúng lúc máy cần kiểm tra nhất; kết quả vẫn đọc được, chỉ chưa kiểm thử. |
+| D14 | (Giai đoạn 4) Nội dung báo cáo HTML | HTML (để đọc/in) chỉ liệt kê tiến trình/khởi động mức **Trung bình trở lên** + cờ mạng; JSON chứa **toàn bộ** kết quả | Máy thật có ~800 mục, đa số an toàn; HTML đầy đủ hàng nghìn dòng không in/đọc được. Có dòng ghi rõ số mục không liệt kê. |
 
 ## 1. Phân tầng
 
@@ -217,3 +219,13 @@ Framework-dependent `win-x64` (`dotnet publish -c Release -r win-x64 --self-cont
 
 ## 12. Ngoài phạm vi v1 (roadmap)
 WMI event subscription, COM hijack, IFEO, AppInit_DLLs, browser extension; Teams MSIX/Appx inventory; quét nhiều máy; dịch vụ nền; OSV khi có sản phẩm có ecosystem rõ ràng.
+
+## 13. Giao diện (Giai đoạn 4)
+
+- **MVVM**: `AppState` (kết quả quét, CVE, điểm, trạng thái nguồn, cờ bận) dùng chung; `ScanCoordinator` (quét → đối chiếu catalog/CVE → điểm → lưu), `IntelCoordinator` (đồng bộ, API key đọc từ Credential Manager, NCSC chỉ HTTPS), `ActionService` (mọi hành động thay đổi hệ thống: xác nhận mặc định "Không" → elevator/winget → audit → lịch sử backup/vá), `ReportExporter`. ViewModel không gọi API Windows trực tiếp, trừ: mở liên kết HTTPS do người dùng bấm (`Browser`, chặn `file:`/`javascript:`/userinfo) và mở thư mục dữ liệu bằng `explorer.exe` (ArgumentList).
+- **Composition root** duy nhất: `Composition/AppServices.Build` (DI `ValidateOnBuild`). Serilog file cuộn theo ngày, giữ 7 file, tối đa 10MB/file.
+- **Khởi động**: thư mục dữ liệu → Serilog → bắt ngoại lệ toàn cục (Dispatcher: log + hộp thoại tiếng Việt + gỡ cờ bận; AppDomain: log + báo trước khi đóng; Task: log) → kiểm tra OS (D13) → khởi tạo DB (hỏng → `.bak-…` + thông báo trên đầu cửa sổ) → nạp catalog (lỗi/quá 90 ngày → dải cảnh báo) → cửa sổ → trạng thái nguồn → quét nhanh → tự đồng bộ nếu bật và dữ liệu KEV cũ hơn 12 giờ.
+- **Đối chiếu lại sau đồng bộ** ghi đè `CveMatches` và điểm của lần quét hiện tại (`ScanRunRepository.UpdateScoreAsync`).
+- **Màn hình**: Dashboard (đồng hồ điểm vẽ bằng `Path`/`ArcSegment`; bấm để xem từng khoản trừ + công thức; 4 thẻ; dải KEV), Dịch vụ & Tiến trình (chip lọc, DataGrid ảo hóa, gộp tiến trình nhiều phiên bản theo file, panel lý do chấm điểm), Lỗ hổng & Bảo mật (trạng thái từng nguồn, CVE Confirmed có "Vá ngay"/"Mở trang tải chính thức", "Vá tất cả khẩn cấp" = Confirmed ∧ (KEV ∨ CVSS ≥ 7) ∧ có Package ID, Probable tách riêng, hardening Khắc phục/Hoàn tác/"Do chính sách tổ chức quản lý", Windows Update, tin NCSC, phần mềm đã cài), Cổng mạng (lọc TCP/UDP, LISTENING/ESTABLISHED, chỉ kết nối ra ngoài, tìm cổng/PID/IP; đóng chỉ TCP IPv4 ESTABLISHED), Cài đặt, Giới thiệu.
+- **Bàn phím/DPI**: PerMonitorV2; viền focus cho nút/chip/menu; F5 quét nhanh, Esc hủy, phím tắt Alt (_Quét nhanh, Quét _sâu, _Xuất báo cáo). Test `XamlLoadTests` nạp mọi màn hình với tài nguyên thật và dàn trang ở 1366×768.
+- **Báo cáo**: JSON `schemaVersion` 1 (mask lại command-line); HTML một file, `HtmlEncoder` (chỉ escape ký tự nhạy cảm, giữ tiếng Việt), CSP `default-src 'none'`, không script/ảnh/liên kết ngoài, CSS in ấn; hộp thoại cảnh báo dữ liệu nhạy cảm trước khi lưu.

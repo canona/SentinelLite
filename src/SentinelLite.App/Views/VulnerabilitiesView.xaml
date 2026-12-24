@@ -1,0 +1,244 @@
+<UserControl x:Class="SentinelLite.App.Views.VulnerabilitiesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:SentinelLite.App.ViewModels"
+             xmlns:ti="clr-namespace:SentinelLite.Core.ThreatIntel;assembly=SentinelLite.Core"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:VulnerabilitiesViewModel}"
+             x:Name="Root">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <StackPanel Margin="24,20,24,24">
+      <DockPanel Margin="0,0,0,12">
+        <Button DockPanel.Dock="Right" Content="Đồng bộ _ngay" Style="{StaticResource PrimaryButton}" Command="{Binding SyncCommand}" IsEnabled="{Binding State.IsIdle}"
+                VerticalAlignment="Top" ToolTip="Tải CISA KEV, tra NVD theo CPE của phần mềm trong catalog, tải tin NCSC (nếu cấu hình)" />
+        <TextBlock Text="Lỗ hổng &amp; Bảo mật" Style="{StaticResource H1}" Margin="0" />
+      </DockPanel>
+
+      <!-- Trạng thái nguồn -->
+      <ItemsControl ItemsSource="{Binding Sources}" Focusable="False" Margin="0,0,0,8">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type vm:SourceRow}">
+            <Border Style="{StaticResource Card}" Padding="12,8" Margin="0,0,8,8" MaxWidth="420">
+              <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                  <Ellipse Width="9" Height="9" Fill="{Binding Brush}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="6,0,8,0" />
+                  <TextBlock Text="{Binding Status}" Style="{StaticResource Muted}" />
+                </StackPanel>
+                <TextBlock Text="{Binding Error}" Foreground="{StaticResource MediumBrush}" TextWrapping="Wrap" FontSize="12" Margin="15,4,0,0"
+                           Visibility="{Binding Error, Converter={StaticResource VisibleWhen}}" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock Text="{Binding CatalogNote}" Style="{StaticResource Muted}" FontSize="12" Margin="0,0,0,16" />
+
+      <!-- CVE đã xác nhận -->
+      <DockPanel Margin="0,0,0,8">
+        <Button DockPanel.Dock="Right" Style="{StaticResource DangerButton}" Command="{Binding PatchAllUrgentCommand}" IsEnabled="{Binding State.IsIdle}"
+                ToolTip="CVE đã xác nhận thuộc CISA KEV hoặc CVSS ≥ 7, vá được qua winget – hiện danh sách để xác nhận một lần">
+          <TextBlock><Run Text="Vá tất cả khẩn cấp (" /><Run Text="{Binding UrgentCount, Mode=OneWay}" /><Run Text=")" /></TextBlock>
+        </Button>
+        <TextBlock Text="Lỗ hổng phần mềm đã xác nhận" Style="{StaticResource H2}" VerticalAlignment="Center" Margin="0" />
+      </DockPanel>
+      <TextBlock Text="Chưa có CVE đã xác nhận cho phần mềm trên máy (hoặc chưa đồng bộ dữ liệu)." Style="{StaticResource Muted}" Margin="0,0,0,12"
+                 Visibility="{Binding Confirmed, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
+      <DataGrid ItemsSource="{Binding Confirmed}" MaxHeight="380" Margin="0,0,0,12"
+                Visibility="{Binding Confirmed, Converter={StaticResource VisibleWhen}}" AutomationProperties.Name="Lỗ hổng đã xác nhận">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Sản phẩm" Binding="{Binding ProductName}" Width="2*" ElementStyle="{StaticResource EllipsisCell}" />
+          <DataGridTextColumn Header="Phiên bản" Binding="{Binding InstalledVersion}" Width="110" ElementStyle="{StaticResource EllipsisCell}" />
+          <DataGridTemplateColumn Header="CVE" Width="140" SortMemberPath="CveId">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate DataType="{x:Type vm:CveRow}">
+                <Button Content="{Binding CveId}" Style="{StaticResource LinkButton}" ToolTip="Mở trang CVE trên NVD"
+                        Command="{Binding DataContext.OpenNvdCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTemplateColumn Header="CVSS" Width="130" SortMemberPath="Cve.CvssScore">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate DataType="{x:Type vm:CveRow}">
+                <TextBlock Text="{Binding CvssText}" Foreground="{Binding CvssBrush}" FontWeight="SemiBold" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTemplateColumn Header="KEV" Width="80" SortMemberPath="IsKev">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate DataType="{x:Type vm:CveRow}">
+                <Border Background="{StaticResource HighBrush}" CornerRadius="3" Padding="6,1" HorizontalAlignment="Left"
+                        Visibility="{Binding IsKev, Converter={StaticResource VisibleWhen}}" ToolTip="Đang bị khai thác thực tế (CISA KEV) – KHẨN CẤP">
+                  <TextBlock Text="KEV" Foreground="#FF14090A" FontWeight="Bold" FontSize="11" />
+                </Border>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn Header="Bản sửa" Binding="{Binding FixedText}" Width="*" ElementStyle="{StaticResource EllipsisCell}" />
+          <DataGridTemplateColumn Header="" Width="190">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate DataType="{x:Type vm:CveRow}">
+                <StackPanel Orientation="Horizontal">
+                  <Button Content="Vá ngay (winget)" Style="{StaticResource SmallPrimaryButton}"
+                          Command="{Binding DataContext.PatchCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                          IsEnabled="{Binding DataContext.State.IsIdle, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                          Visibility="{Binding CanPatch, Converter={StaticResource VisibleWhen}}" />
+                  <Button Content="Mở trang tải chính thức" Style="{StaticResource SmallButton}"
+                          Command="{Binding DataContext.OpenOfficialPageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                          ToolTip="{Binding OfficialUrl}"
+                          Visibility="{Binding ShowOfficialPage, Converter={StaticResource VisibleWhen}}" />
+                </StackPanel>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+
+      <!-- Nhật ký vá -->
+      <Border Style="{StaticResource Card}" Margin="0,0,0,16" Padding="12" Visibility="{Binding PatchLog, Converter={StaticResource VisibleWhen}}">
+        <DockPanel>
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+            <Button DockPanel.Dock="Right" Content="Hủy phần còn lại" Style="{StaticResource SmallButton}" Command="{Binding CancelPatchCommand}"
+                    Visibility="{Binding IsPatching, Converter={StaticResource VisibleWhen}}" />
+            <TextBlock Text="Nhật ký cập nhật (winget)" Style="{StaticResource H2}" Margin="0" />
+          </DockPanel>
+          <TextBox Text="{Binding PatchLog, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas" FontSize="12" MaxHeight="200"
+                   TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" TextChanged="OnLogChanged" />
+        </DockPanel>
+      </Border>
+
+      <!-- CVE cần xác minh -->
+      <StackPanel Visibility="{Binding Probable, Converter={StaticResource VisibleWhen}}" Margin="0,0,0,16">
+        <TextBlock Text="Cần xác minh thủ công" Style="{StaticResource H2}" />
+        <TextBlock Style="{StaticResource Muted}" FontSize="12" Margin="0,0,0,8"
+                   Text="Sản phẩm chưa có CPE đã kiểm chứng hoặc không so được phiên bản với NVD – SentinelLite KHÔNG kết luận máy bị ảnh hưởng. Hãy kiểm tra trên trang của nhà phát hành." />
+        <DataGrid ItemsSource="{Binding Probable}" MaxHeight="260" AutomationProperties.Name="Lỗ hổng cần xác minh thủ công">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Sản phẩm" Binding="{Binding ProductName}" Width="2*" ElementStyle="{StaticResource EllipsisCell}" />
+            <DataGridTextColumn Header="Phiên bản" Binding="{Binding InstalledVersion}" Width="110" />
+            <DataGridTemplateColumn Header="CVE" Width="140">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate DataType="{x:Type vm:CveRow}">
+                  <Button Content="{Binding CveId}" Style="{StaticResource LinkButton}"
+                          Command="{Binding DataContext.OpenNvdCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTextColumn Header="CVSS" Binding="{Binding CvssText}" Width="130" />
+            <DataGridTextColumn Header="Mức tin cậy" Binding="{Binding ConfidenceText}" Width="*" />
+          </DataGrid.Columns>
+        </DataGrid>
+      </StackPanel>
+
+      <!-- Hardening -->
+      <TextBlock Text="Cấu hình bảo mật Windows" Style="{StaticResource H2}" />
+      <DataGrid ItemsSource="{Binding Hardening}" Margin="0,0,0,16" AutomationProperties.Name="Kiểm tra cấu hình bảo mật">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Mục kiểm tra" Binding="{Binding Title}" Width="2*" ElementStyle="{StaticResource WrapCell}" />
+          <DataGridTemplateColumn Header="Trạng thái" Width="130">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate DataType="{x:Type vm:HardeningRow}">
+                <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn Header="Bằng chứng" Binding="{Binding Evidence}" Width="3*" ElementStyle="{StaticResource WrapCell}" />
+          <DataGridTextColumn Header="Khuyến nghị" Binding="{Binding Remediation}" Width="3*" ElementStyle="{StaticResource WrapCell}" />
+          <DataGridTemplateColumn Header="" Width="170">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate DataType="{x:Type vm:HardeningRow}">
+                <StackPanel>
+                  <Button Content="Khắc phục nhanh" Style="{StaticResource SmallPrimaryButton}" HorizontalAlignment="Left" Margin="0,0,0,4"
+                          ToolTip="{Binding FixName}"
+                          Command="{Binding DataContext.FixCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                          IsEnabled="{Binding DataContext.State.IsIdle, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                          Visibility="{Binding CanFix, Converter={StaticResource VisibleWhen}}" />
+                  <Button Content="Hoàn tác" Style="{StaticResource SmallButton}" HorizontalAlignment="Left"
+                          Command="{Binding DataContext.UndoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                          IsEnabled="{Binding DataContext.State.IsIdle, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                          Visibility="{Binding CanUndo, Converter={StaticResource VisibleWhen}}" />
+                  <TextBlock Text="Do chính sách tổ chức quản lý" Style="{StaticResource Muted}" FontSize="12"
+                             Visibility="{Binding ManagedByPolicy, Converter={StaticResource VisibleWhen}}" />
+                </StackPanel>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+
+      <!-- Windows Update -->
+      <Border Style="{StaticResource Card}" Margin="0,0,0,16">
+        <StackPanel>
+          <DockPanel Margin="0,0,0,8">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+              <Button Content="Tìm bản cập nhật Windows" Command="{Binding SearchOsUpdatesCommand}"
+                      IsEnabled="{Binding IsSearchingOs, Converter={StaticResource Not}}" />
+              <Button Content="Cài bản đã chọn" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" Command="{Binding InstallOsUpdatesCommand}"
+                      IsEnabled="{Binding State.IsIdle}" Visibility="{Binding OsUpdates, Converter={StaticResource VisibleWhen}}" />
+            </StackPanel>
+            <TextBlock Text="Windows Update" Style="{StaticResource H2}" Margin="0" VerticalAlignment="Center" />
+          </DockPanel>
+          <TextBlock Text="{Binding OsStatus}" Style="{StaticResource Muted}" Margin="0,0,0,8" />
+          <ItemsControl ItemsSource="{Binding OsUpdates}" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type vm:OsUpdateRow}">
+                <CheckBox IsChecked="{Binding IsSelected}" Margin="0,3">
+                  <TextBlock TextWrapping="Wrap">
+                    <Run Text="{Binding Title, Mode=OneWay}" /><Run Text="  ·  " Foreground="{StaticResource TextMutedBrush}" />
+                    <Run Text="{Binding Kb, Mode=OneWay}" Foreground="{StaticResource TextMutedBrush}" /><Run Text="  ·  " Foreground="{StaticResource TextMutedBrush}" />
+                    <Run Text="{Binding Kind, Mode=OneWay}" Foreground="{StaticResource TextMutedBrush}" /><Run Text="  ·  " Foreground="{StaticResource TextMutedBrush}" />
+                    <Run Text="{Binding Size, Mode=OneWay}" Foreground="{StaticResource TextMutedBrush}" />
+                  </TextBlock>
+                </CheckBox>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <!-- Tin NCSC -->
+      <StackPanel Visibility="{Binding State.NcscConfigured, Converter={StaticResource VisibleWhen}}" Margin="0,0,0,16">
+        <TextBlock Text="Tin cảnh báo NCSC" Style="{StaticResource H2}" />
+        <TextBlock Text="Chưa có tin – bấm Đồng bộ ngay." Style="{StaticResource Muted}"
+                   Visibility="{Binding State.NcscItems, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
+        <ItemsControl ItemsSource="{Binding State.NcscItems}" Focusable="False">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type ti:FeedItem}">
+              <Border Style="{StaticResource Card}" Padding="12,8" Margin="0,0,0,6">
+                <StackPanel>
+                  <Button Content="{Binding Title}" Style="{StaticResource LinkButton}" HorizontalAlignment="Left"
+                          Command="{Binding DataContext.OpenNcscCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" ToolTip="{Binding Link}" />
+                  <TextBlock Text="{Binding PublishedUtc, Converter={StaticResource LocalTime}}" Style="{StaticResource Muted}" FontSize="11" />
+                  <TextBlock Text="{Binding Summary}" Style="{StaticResource Muted}" MaxHeight="60" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <!-- Phần mềm đã cài -->
+      <DockPanel Margin="0,0,0,8">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <CheckBox Content="Hiện thành phần hệ thống" IsChecked="{Binding ShowSystemComponents}" Margin="0,0,12,0" />
+          <TextBox Width="220" Text="{Binding SoftwareSearch, UpdateSourceTrigger=PropertyChanged, Delay=200}"
+                   AutomationProperties.Name="Tìm phần mềm" ToolTip="Tìm theo tên hoặc nhà phát hành" />
+        </StackPanel>
+        <TextBlock Text="Phần mềm đã cài" Style="{StaticResource H2}" Margin="0" VerticalAlignment="Center" />
+      </DockPanel>
+      <DataGrid ItemsSource="{Binding Software}" MaxHeight="420" AutomationProperties.Name="Phần mềm đã cài">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Tên" Binding="{Binding Name}" Width="3*" ElementStyle="{StaticResource EllipsisCell}" />
+          <DataGridTextColumn Header="Nhà phát hành" Binding="{Binding Publisher}" Width="2*" ElementStyle="{StaticResource EllipsisCell}" />
+          <DataGridTextColumn Header="Phiên bản" Binding="{Binding Version}" Width="120" ElementStyle="{StaticResource EllipsisCell}" />
+          <DataGridTextColumn Header="Ngày cài" Binding="{Binding InstallDate}" Width="95" />
+          <DataGridTextColumn Header="Catalog" Binding="{Binding Catalog}" Width="2*" ElementStyle="{StaticResource EllipsisCell}" />
+        </DataGrid.Columns>
+      </DataGrid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

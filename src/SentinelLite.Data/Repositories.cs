@@ -232,6 +232,18 @@ public sealed class ScanRunRepository(SqliteDatabase db)
     private static readonly string[] FindingParams = ["$r", "$k", "$n", "$dn", "$me", "$ep", "$cl", "$hm", "$ra", "$pid", "$lo", "$ss", "$sg", "$h", "$rs", "$rl", "$rj", "$w", "$an"];
     private static readonly string[] SoftwareParams = ["$r", "$n", "$p", "$v", "$d", "$l", "$s", "$sc"];
 
+    /// <summary>Cập nhật điểm của lần quét sau khi đối chiếu CVE lại (vd sau khi đồng bộ dữ liệu cảnh báo).</summary>
+    public async Task UpdateScoreAsync(long runId, int securityScore, string scoreBreakdownJson, CancellationToken cancellationToken)
+    {
+        var c = await db.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        await using (c.ConfigureAwait(false))
+        {
+            await using var cmd = Db.Cmd(c, "UPDATE ScanRuns SET SecurityScore=$sc, ScoreBreakdownJson=$sb WHERE Id=$id",
+                ("$sc", securityScore), ("$sb", scoreBreakdownJson), ("$id", runId));
+            await cmd.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
+
     public async Task<long> SaveAsync(ScanResult result, string appVersion, int? securityScore, string? scoreBreakdownJson, CancellationToken cancellationToken, int retention = DefaultRetention)
     {
         ArgumentNullException.ThrowIfNull(result);

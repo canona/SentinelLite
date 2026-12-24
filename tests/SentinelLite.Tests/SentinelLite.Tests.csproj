@@ -5,6 +5,9 @@
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     <RootNamespace>SentinelLite.Tests</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
@@ -15,6 +18,7 @@
     <ProjectReference Include="..\..\src\SentinelLite.Core\SentinelLite.Core.csproj" />
     <ProjectReference Include="..\..\src\SentinelLite.Data\SentinelLite.Data.csproj" />
     <ProjectReference Include="..\..\src\SentinelLite.Infrastructure.Windows\SentinelLite.Infrastructure.Windows.csproj" />
+    <ProjectReference Include="..\..\src\SentinelLite.App\SentinelLite.App.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="..\..\catalog\product-catalog.json" Link="catalog\product-catalog.json">
@@ -26,5 +30,8 @@
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
+    <!-- UseWPF tắt các using ngầm định System.IO / System.Net.Http -->
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
   </ItemGroup>
 </Project>

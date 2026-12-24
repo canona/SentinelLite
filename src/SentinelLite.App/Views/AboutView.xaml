@@ -1,0 +1,59 @@
+<UserControl x:Class="SentinelLite.App.Views.AboutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:SentinelLite.App.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:AboutViewModel}">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <StackPanel Margin="24,20,24,24" MaxWidth="1000" HorizontalAlignment="Left">
+      <TextBlock Text="{Binding Version}" Style="{StaticResource H1}" />
+      <TextBlock Text="Công cụ đánh giá rủi ro bảo mật cho máy Windows cá nhân." Style="{StaticResource Muted}" />
+      <TextBlock Text="{Binding CatalogText}" Style="{StaticResource Muted}" Margin="0,4,0,16" />
+
+      <Border Style="{StaticResource Card}" Margin="0,0,0,12" BorderBrush="{StaticResource MediumBrush}">
+        <StackPanel>
+          <TextBlock Text="Giới hạn – vui lòng đọc" Style="{StaticResource H2}" />
+          <ItemsControl ItemsSource="{Binding Limitations}" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,2" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+        <StackPanel>
+          <TextBlock Text="Nguồn dữ liệu" Style="{StaticResource H2}" />
+          <ItemsControl ItemsSource="{Binding Sources}" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type vm:DataSourceInfo}">
+                <StackPanel Margin="0,0,0,10">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBox Text="{Binding Url, Mode=OneWay}" Style="{StaticResource ReadOnlyText}" Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
+                  <TextBlock Text="{Binding Usage}" Style="{StaticResource Muted}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{Binding NvdNotice}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0" />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+        <StackPanel>
+          <TextBlock Text="Quyền riêng tư" Style="{StaticResource H2}" />
+          <ItemsControl ItemsSource="{Binding Privacy}" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" Margin="0,2" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
